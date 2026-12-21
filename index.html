@@ -21,16 +21,34 @@
   header{background:rgba(22,27,34,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;}
   .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-0.02em;}
   .logo-dot{width:8px;height:8px;border-radius:50%;background:var(--muted2);}
+  .header-actions{display:flex;align-items:center;gap:8px;}
+  .hdr-btn{background:var(--card);border:1px solid var(--border);border-radius:5px;color:var(--muted);padding:4px 10px;font-size:11px;font-family:var(--mono);cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:5px;}
+  .hdr-btn:hover{border-color:var(--blue);color:var(--text);}
+  .hdr-btn.active{border-color:var(--amber);color:var(--amber);background:rgba(210,153,34,0.12);}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
   .status-badge{font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:4px;background:var(--card);border:1px solid var(--border);color:var(--muted);}
   .status-badge.live{color:var(--green);border-color:var(--green-dim);background:var(--green-dim);}
   main{padding:28px 32px;max-width:1440px;margin:0 auto;min-width:0;}
+
+  /* Privacy mode */
+  body.privacy-mode .kpi-value,
+  body.privacy-mode .kpi-sub,
+  body.privacy-mode .kpi-sub2,
+  body.privacy-mode .disc-value,
+  body.privacy-mode .goal-sub,
+  body.privacy-mode .chart-meta,
+  body.privacy-mode tbody td:not(:first-child):not(:nth-child(2)),
+  body.privacy-mode #keyInfoTile td:not(:first-child),
+  body.privacy-mode .scenario-rate{
+    filter:blur(6px);user-select:none;transition:filter 0.15s ease;
+  }
 
   /* Disc Tile */
   .disc-tile{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px 8px 12px;margin-bottom:16px;}
   .disc-icon{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber);flex-shrink:0;}
   .disc-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:var(--mono);}
-  .disc-value{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--amber);}
+  .disc-value{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--amber);font-variant-numeric:tabular-nums;}
   .disc-pct{font-size:11px;color:var(--muted2);font-family:var(--mono);margin-left:4px;}
 
   /* Password Gate */
@@ -85,12 +103,12 @@
   .kpi-card.purple::before{background:var(--purple);}.kpi-card.blue::before{background:var(--blue);}
   .kpi-card.amber::before{background:var(--amber);}
   .kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin-bottom:8px;}
-  .kpi-value{font-family:var(--mono);font-size:23px;font-weight:500;letter-spacing:-0.02em;}
+  .kpi-value{font-family:var(--mono);font-size:23px;font-weight:500;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;}
   .kpi-card.green .kpi-value{color:var(--green);}.kpi-card.red .kpi-value{color:var(--red);}
   .kpi-card.purple .kpi-value{color:var(--purple);}.kpi-card.blue .kpi-value{color:var(--blue);}
   .kpi-card.amber .kpi-value{color:var(--amber);}
-  .kpi-sub{font-size:11px;color:var(--muted2);margin-top:4px;font-family:var(--mono);}
-  .kpi-sub2{font-size:10px;color:var(--muted2);margin-top:2px;font-family:var(--mono);}
+  .kpi-sub{font-size:11px;color:var(--muted2);margin-top:4px;font-family:var(--mono);font-variant-numeric:tabular-nums;}
+  .kpi-sub2{font-size:10px;color:var(--muted2);margin-top:2px;font-family:var(--mono);font-variant-numeric:tabular-nums;}
 
   /* Charts */
   .chart-full{width:100%;}
@@ -99,8 +117,11 @@
   .chart-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
   .chart-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);}
   .chart-meta{font-size:11px;color:var(--muted2);font-family:var(--mono);}
-  .chart-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+  .chart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
   .legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-family:var(--mono);}
+  .legend-toggle{cursor:pointer;padding:3px 7px;border-radius:4px;border:1px solid transparent;transition:all 0.15s;user-select:none;}
+  .legend-toggle:hover{border-color:var(--border);background:var(--card);}
+  .legend-toggle.hidden{opacity:0.35;text-decoration:line-through;}
   .legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
   .canvas-wrap{position:relative;width:100%;min-width:0;}
 
@@ -114,28 +135,43 @@
   thead th:first-child,thead th:nth-child(2){text-align:left;}
   tbody tr{border-bottom:1px solid var(--border-light);transition:background 0.15s;}
   tbody tr:hover{background:rgba(88,166,255,0.04);}
-  tbody td{padding:7px 12px;text-align:right;color:var(--text);white-space:nowrap;}
+  tbody tr.active-yr{background:rgba(63,185,80,0.08);}
+  tbody tr.clickable{cursor:pointer;}
+  tbody td{padding:7px 12px;text-align:right;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
   tbody td:first-child{text-align:left;color:var(--muted);}
   tbody td:nth-child(2){text-align:left;}
+  /* Sticky Year + Month columns for Monthly Data table */
+  .monthly-table th:first-child,.monthly-table td:first-child{position:sticky;left:0;z-index:2;background:var(--surface);}
+  .monthly-table th:first-child{background:var(--card);z-index:3;}
+  .monthly-table th:nth-child(2),.monthly-table td:nth-child(2){position:sticky;left:54px;z-index:2;background:var(--surface);border-right:1px solid var(--border-light);}
+  .monthly-table th:nth-child(2){background:var(--card);z-index:3;}
+  .monthly-table tbody tr:hover td:first-child,.monthly-table tbody tr:hover td:nth-child(2){background:#1c232d;}
   .pos{color:var(--green);}.neg{color:var(--red);}.amt{color:var(--text);}
 
   /* Goal Tile */
   .goal-tile{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 26px;margin-bottom:16px;}
-  .goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+  .goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
   .goal-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);}
-  .goal-pct{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--blue);}
+  .goal-pct{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--blue);font-variant-numeric:tabular-nums;}
   .goal-sub{font-size:11px;color:var(--muted2);font-family:var(--mono);}
+  .goal-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;}
+  .target-pills{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+  .target-pill{background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--muted2);padding:2px 8px;font-size:11px;font-family:var(--mono);cursor:pointer;transition:all 0.12s;}
+  .target-pill:hover{border-color:var(--blue);color:var(--blue);}
+  .target-pill.active{background:rgba(88,166,255,0.14);border-color:var(--blue);color:var(--blue);font-weight:500;}
+  .extra-save-wrap{display:flex;align-items:center;gap:8px;font-size:11px;font-family:var(--mono);color:var(--muted);}
+  .extra-save-wrap input[type="range"]{accent-color:var(--blue);width:120px;cursor:pointer;}
 
   /* Progress bar with milestones and hover */
   .progress-track{position:relative;width:100%;height:10px;background:var(--card);border-radius:99px;margin-bottom:6px;cursor:pointer;}
-  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#58a6ff,#a371f7);transition:width 0.8s ease;pointer-events:none;}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#58a6ff,#a371f7);transition:width 0.6s ease;pointer-events:none;}
   .milestone-mark{position:absolute;top:-2px;bottom:-2px;width:1px;background:rgba(110,118,129,0.35);pointer-events:none;}
   .milestone-mark.major{width:2px;background:rgba(110,118,129,0.5);}
-  .progress-tooltip{position:absolute;top:-38px;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:5px;font-family:var(--mono);font-size:11px;color:var(--text);white-space:nowrap;pointer-events:none;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);min-width:100px;}
-  .milestone-labels{display:flex;justify-content:space-between;margin-bottom:16px;font-size:10px;color:var(--muted2);font-family:var(--mono);}
+  .progress-tooltip{position:absolute;top:-38px;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:5px;font-family:var(--mono);font-size:11px;color:var(--text);white-space:nowrap;pointer-events:none;display:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);z-index:10;}
+  .milestone-labels{display:flex;justify-content:space-between;margin-bottom:14px;font-size:10px;color:var(--muted2);font-family:var(--mono);}
 
   /* Scenario cards - clickable */
-  .goal-scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;}
+  .goal-scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;}
   .scenario-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;position:relative;overflow:hidden;cursor:pointer;transition:all 0.15s;}
   .scenario-card:hover{border-color:var(--blue);transform:translateY(-2px);}
   .scenario-card.selected{border-width:2px;background:rgba(88,166,255,0.08);}
@@ -150,25 +186,29 @@
   .scenario-card.ambitious .scenario-label{color:var(--green);}
   .scenario-radio{width:12px;height:12px;border-radius:50%;border:2px solid var(--border);background:var(--card);transition:all 0.15s;}
   .scenario-card.selected .scenario-radio{border-color:var(--blue);background:var(--blue);}
-  .scenario-date{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--text);margin-bottom:4px;}
+  .scenario-date{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--text);margin-bottom:4px;font-variant-numeric:tabular-nums;}
   .scenario-detail{font-size:11px;color:var(--muted2);font-family:var(--mono);line-height:1.7;}
   .scenario-rate{font-size:11px;color:var(--muted);font-family:var(--mono);margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
 
-  @media(max-width:600px){.goal-scenarios{grid-template-columns:1fr;}}
   #dashboard{display:none;}
+  #dashboard.visible{display:block;animation:fadeIn 0.35s ease;}
 
   @media(max-width:900px){
     main{padding:16px;}
+    header{padding:0 16px;}
     .setup-grid{grid-template-columns:1fr 1fr;}
     .setup-grid .btn-load{grid-column:1/-1;}
     .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
     .charts-row-half{grid-template-columns:minmax(0,1fr);}
   }
-  @media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:600px){
+    .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .goal-scenarios{grid-template-columns:1fr;}
+    .hdr-btn span.lbl{display:none;}
+  }
 </style>
 </head>
 <body>
-
 
 <div class="pw-gate" id="pwGate">
   <div class="pw-box">
@@ -188,7 +228,11 @@
     <div class="logo-dot" id="liveDot"></div>
     Financial Dashboard
   </div>
-  <span class="status-badge" id="statusBadge">NOT CONNECTED</span>
+  <div class="header-actions">
+    <button class="hdr-btn" id="privacyBtn" onclick="togglePrivacy()" title="Toggle privacy blur (P)">&#128065; <span class="lbl">Privacy</span></button>
+    <button class="hdr-btn" id="refreshBtn" onclick="loadData()" title="Refresh from Google Sheets">&#8635; <span class="lbl">Refresh</span></button>
+    <span class="status-badge" id="statusBadge">NOT CONNECTED</span>
+  </div>
 </header>
 
 <main>
@@ -262,6 +306,7 @@
         <div class="kpi-label">Latest Networth</div>
         <div class="kpi-value" id="kpiNetworth">—</div>
         <div class="kpi-sub" id="kpiNetworthSub">—</div>
+        <div class="kpi-sub2" id="kpiNetworthLast">—</div>
       </div>
       <div class="kpi-card amber">
         <div class="kpi-label">Avg MOM Growth</div>
@@ -296,26 +341,26 @@
 
     <!-- Income vs Spend — full width -->
     <div class="chart-card chart-full" style="margin-bottom:16px;">
-      <div class="chart-header"><span class="chart-title">Income vs. Spend</span></div>
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div>Income</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#f85149"></div>Spend</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>Saved</div>
+      <div class="chart-header"><span class="chart-title">Income vs. Spend</span><span class="chart-meta">click legend to toggle</span></div>
+      <div class="chart-legend" id="incLegend">
+        <div class="legend-item legend-toggle" onclick="toggleDataset('inc',0,this)"><div class="legend-dot" style="background:#3fb950"></div>Income</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('inc',1,this)"><div class="legend-dot" style="background:#f85149"></div>Spend</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('inc',2,this)"><div class="legend-dot" style="background:#58a6ff"></div>Saved</div>
       </div>
       <div class="canvas-wrap" style="height:300px"><canvas id="incomeChart"></canvas></div>
     </div>
 
     <!-- Account Balances — full width -->
     <div class="chart-card chart-full" style="margin-bottom:16px;">
-      <div class="chart-header"><span class="chart-title">Account Balances</span><span class="chart-meta">running total (net of withdrawals)</span></div>
-      <div class="chart-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div>HYSA</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>RBHD</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#d29922"></div>CB</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#a371f7"></div>FDLTY</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#ff9f43"></div>T-BILL</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#39d353"></div>ROTH</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#56d1ff"></div>HSA</div>
+      <div class="chart-header"><span class="chart-title">Account Balances</span><span class="chart-meta">running total · click legend to toggle</span></div>
+      <div class="chart-legend" id="acctLegend">
+        <div class="legend-item legend-toggle" onclick="toggleDataset('acct',0,this)"><div class="legend-dot" style="background:#3fb950"></div>HYSA</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('acct',1,this)"><div class="legend-dot" style="background:#58a6ff"></div>RBHD</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('acct',2,this)"><div class="legend-dot" style="background:#d29922"></div>CB</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('acct',3,this)"><div class="legend-dot" style="background:#a371f7"></div>FDLTY</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('acct',4,this)"><div class="legend-dot" style="background:#ff9f43"></div>T-BILL</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('acct',5,this)"><div class="legend-dot" style="background:#39d353"></div>ROTH</div>
+        <div class="legend-item legend-toggle" onclick="toggleDataset('acct',6,this)"><div class="legend-dot" style="background:#56d1ff"></div>HSA</div>
       </div>
       <div class="canvas-wrap" style="height:300px"><canvas id="accountChart"></canvas></div>
     </div>
@@ -325,7 +370,7 @@
       <div class="chart-header">
         <div>
           <span class="chart-title">Income Savings vs. Investment Returns</span>
-          <span class="chart-meta" style="margin-left:12px;">annual breakdown</span>
+          <span class="chart-meta" style="margin-left:12px;">annual breakdown (all-time)</span>
         </div>
         <div class="chart-legend" style="margin:0;">
           <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>Income Savings</div>
@@ -351,7 +396,10 @@
 
     <!-- Annual Summary -->
     <div class="table-card">
-      <div class="table-top"><span class="table-title">Annual Summary</span></div>
+      <div class="table-top">
+        <span class="table-title">Annual Summary</span>
+        <span class="chart-meta">click a year to filter</span>
+      </div>
       <div class="table-scroll">
         <table>
           <thead><tr>
@@ -370,7 +418,7 @@
         <div class="filter-group" id="tableYearFilters"></div>
       </div>
       <div class="table-scroll">
-        <table>
+        <table class="monthly-table">
           <thead><tr>
             <th>Year</th><th>Month</th><th>Income</th><th>Spend</th><th>Saved</th>
             <th>HYSA</th><th>RBHD</th><th>CB</th><th>FDLTY</th><th>T-BILL</th>
@@ -388,6 +436,8 @@
 // ── State ──────────────────────────────────────────────────────────────────
 let allRows=[], filteredRows=[], charts={};
 let activeYear='all', activeRange='all', activeTableYear='';
+let goalTarget=1000000, extraMonthlySave=0, selectedScenario='realistic';
+const hiddenDatasets={inc:new Set(),acct:new Set()};
 const STORE_KEY='fin_dash_creds';
 const RANGE_MONTHS={'1m':1,'3m':3,'6m':6,'1y':12,'2y':24,'5y':60};
 const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -402,21 +452,61 @@ const fmt    = n => isNaN(n)?'—':'$'+Math.abs(n).toLocaleString('en-US',{maxim
 const fmtNet = n => isNaN(n)?'—':(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:0});
 const fmtPct = n => (!isFinite(n)||isNaN(n))?'—':(n>=0?'+':'')+n.toFixed(2)+'%';
 const fmtRate= n => (!isFinite(n)||isNaN(n))?'—':n.toFixed(1)+'%';
+const fmtTargetLabel = t => t>=1000000 ? '$'+(t/1000000).toFixed(t%1000000===0?0:1)+'M' : '$'+(t/1000)+'k';
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const destroyChart = id => { if(charts[id]){charts[id].destroy();delete charts[id];} };
 
-// ── Column mapping (by header name, so inserting columns never breaks us) ──
-// Fallback positions = current sheet layout, used only if a header isn't found:
-// A Year, B Month, C TINC, D INC1, E INC2, F TEXP, G/H HYSA, I/J RBHD, K/L CB,
-// M/N FDLTY, O/P T-BILL, Q/R ROTH IRA, S/T HSA, U Rent, V Car Loan, W SPEND,
-// X SAVE, Y Disc, Z Networth, AA MOM, AB Cumulative Income Save
+// ── Inline Chart.js Plugin for Net Worth Milestone Lines ───────────────────
+const milestonePlugin = {
+  id: 'nwMilestones',
+  afterDatasetsDraw(chart) {
+    const {ctx, chartArea, scales: {y}} = chart;
+    if(!chartArea || !y) return;
+    const minV = y.min, maxV = y.max;
+    const step = (maxV - minV) > 600000 ? 100000 : 50000;
+    const start = Math.ceil(minV / step) * step;
+    ctx.save();
+    ctx.setLineDash([4, 5]);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(110,118,129,0.22)';
+    ctx.fillStyle = 'rgba(139,148,158,0.55)';
+    ctx.font = "10px 'IBM Plex Mono', monospace";
+    ctx.textAlign = 'right';
+    for(let v = start; v < maxV; v += step) {
+      if(v <= 0) continue;
+      const py = y.getPixelForValue(v);
+      if(py < chartArea.top + 8 || py > chartArea.bottom - 8) continue;
+      ctx.beginPath();
+      ctx.moveTo(chartArea.left, py);
+      ctx.lineTo(chartArea.right, py);
+      ctx.stroke();
+      ctx.fillText(fmtTargetLabel(v), chartArea.right - 6, py - 4);
+    }
+    ctx.restore();
+  }
+};
+
+// ── Legend toggle ──────────────────────────────────────────────────────────
+function toggleDataset(chartKey, dsIndex, el) {
+  const set = hiddenDatasets[chartKey];
+  if(set.has(dsIndex)) set.delete(dsIndex);
+  else set.add(dsIndex);
+  el.classList.toggle('hidden', set.has(dsIndex));
+  const chart = charts[chartKey];
+  if(chart) {
+    chart.setDatasetVisibility(dsIndex, !set.has(dsIndex));
+    chart.update();
+  }
+}
+
+// ── Column mapping ─────────────────────────────────────────────────────────
 const DEFAULT_COLS = {
   year:0, month:1, tinc:2, inc1:3, inc2:4, texp:5,
   hysa:6, hysa_wd:7, rbhd:8, rbhd_wd:9, cb:10, cb_wd:11, fdlty:12, fdlty_wd:13,
   tbill:14, tbill_wd:15, roth:16, roth_wd:17, hsa:18, hsa_wd:19,
   rent:20, carloan:21, spend:22, save:23, disc:24, networth:25, mom:26, cumIncSave:27
 };
-const KEYINFO_START = 35; // column AJ (A=0 … Z=25, AA=26 … AJ=35); bucket names live here
+const KEYINFO_START = 35; // column AJ
 const KEYINFO_WIDTH = 5;
 const KEYINFO_ROWS  = 15;
 
@@ -453,34 +543,26 @@ function buildColMap(hdr){
   (hdr||[]).forEach((cell,i)=>{
     const h=norm(cell); if(!h) return;
     let key=null;
-    if(h==='wd'||/^withdraw/.test(h)){            // generic "WD" → belongs to the column before it
+    if(h==='wd'||/^withdraw/.test(h)){
       if(lastBase) key=lastBase+'_wd';
     } else if(h.length>2 && h.endsWith('wd') && classifyHeader(h.slice(0,-2))){
-      key=classifyHeader(h.slice(0,-2))+'_wd';     // "HYSA WD", "T-BILL WD", etc.
+      key=classifyHeader(h.slice(0,-2))+'_wd';
     } else {
       key=classifyHeader(h);
       if(key) lastBase=key;
     }
-    if(key && !(key in map)) map[key]=i;           // first occurrence wins
+    if(key && !(key in map)) map[key]=i;
   });
-  // Disc often has a blank header (value lives in row 1) → sits right after SAVE
   if(!('disc' in map) && ('save' in map)) map.disc=map.save+1;
-
-  const mainKeys=Object.keys(map);
-  const lastIdx=mainKeys.length?Math.max(...mainKeys.map(k=>map[k])):-1;
 
   const fallbacks=[];
   Object.keys(DEFAULT_COLS).forEach(k=>{
     if(!(k in map)){ map[k]=DEFAULT_COLS[k]; fallbacks.push(k); }
   });
-
-  // Key Info block: fixed start column (AJ = bucket names). Change KEYINFO_START if it moves again.
-  const keyStart=KEYINFO_START;
-
-  return {map,fallbacks,keyStart};
+  return {map, fallbacks, keyStart: KEYINFO_START};
 }
 
-// ── Cumulative balances (computed once on all data) ────────────────────────
+// ── Cumulative balances ────────────────────────────────────────────────────
 function computeCumulative(rows) {
   let h=0,r=0,c=0,f=0,t=0,ro=0,hs=0;
   return rows.map(row=>{
@@ -495,14 +577,12 @@ function computeCumulative(rows) {
   });
 }
 
-// ── getChartRows: slice filteredRows by active time range ─────────────────
 function getChartRows() {
   if(activeRange==='all') return filteredRows;
   const n = RANGE_MONTHS[activeRange] || filteredRows.length;
   return filteredRows.slice(-Math.min(n, filteredRows.length));
 }
 
-// ── Labels ─────────────────────────────────────────────────────────────────
 function getLabels(rows) {
   if(rows.length<=24) return rows.map(r=>r.month.slice(0,3)+' '+r.year.slice(2));
   return rows.map((r,i)=>{
@@ -547,11 +627,12 @@ async function loadData(){
   if(!sheetId||!apiKey){showMsg('Please enter both the Spreadsheet ID and API Key.','error');return;}
 
   const btn=document.getElementById('loadBtn');
+  const rBtn=document.getElementById('refreshBtn');
   btn.disabled=true; btn.textContent='Loading…';
+  if(rBtn) rBtn.disabled=true;
   showMsg('Connecting to Google Sheets…','');
 
-  // One wide fetch (A–AZ) covers the data block AND the Key Info table, wherever it sits
-  const url=`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(sheetName+'!A1:AZ300')}?key=${apiKey}`;
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(sheetName+'!A:AZ')}?key=${apiKey}`;
 
   try{
     const res=await fetch(url);
@@ -564,9 +645,7 @@ async function loadData(){
 
     const {map:C,fallbacks,keyStart}=buildColMap(rawRows[hIdx]||[]);
     window._colMap=C;
-    console.log('[FinDash] column map',C,'| fallbacks:',fallbacks,'| key info starts at col index',keyStart);
 
-    // Key Info table: 5 columns × 15 rows starting at the header row
     window._keyInfoRows=rawRows.slice(hIdx,hIdx+KEYINFO_ROWS).map(r=>{
       const out=[]; for(let i=0;i<KEYINFO_WIDTH;i++) out.push((r&&r[keyStart+i])||''); return out;
     });
@@ -588,29 +667,26 @@ async function loadData(){
       networth:g(r,'networth'), mom:parsePct(r[C.mom]), cumIncSave:g(r,'cumIncSave'),
     }));
 
-    // Disc value lives in row 1 of its column
     window._discValue = parseMoney(rawRows[0]?.[C.disc]);
-
-    // Compute cumulative balances on full dataset
     allRows=computeCumulative(parsed);
     if(!allRows.length) throw new Error('No data found. Check sheet name and that rows start with a 4-digit year.');
 
-    // Build year filter buttons — All at the END
     const years=[...new Set(allRows.map(r=>r.year))].sort();
     document.getElementById('yearBtns').innerHTML=
-      years.map(y=>`<button class="filter-btn" data-year="${y}" onclick="filterYear(this)">${y}</button>`).join('')+
-      `<button class="filter-btn active" data-year="all" onclick="filterYear(this)">All</button>`;
+      years.map(y=>`<button class="filter-btn${activeYear===y?' active':''}" data-year="${y}" onclick="filterYear(this)">${y}</button>`).join('')+
+      `<button class="filter-btn${activeYear==='all'?' active':''}" data-year="all" onclick="filterYear(this)">All</button>`;
 
-    // Table year filter — default latest year
-    activeTableYear=years[years.length-1];
+    if(!activeTableYear || (activeTableYear!=='all' && !years.includes(activeTableYear))){
+      activeTableYear=years[years.length-1];
+    }
     buildTableYearFilter(years);
 
-    // Warn (non-blocking) if any column had to use its fallback position
     const critical=fallbacks.filter(k=>['tinc','spend','save','networth','mom','tbill','tbill_wd','roth_wd','hsa_wd'].includes(k));
-    if(critical.length) showMsg('Could not find header(s) for: '+critical.join(', ')+' — using default column positions. Check row 4 headers if numbers look wrong.','warn');
+    if(critical.length) showMsg('Could not find header(s) for: '+critical.join(', ')+' — using default column positions.','warn');
     else showMsg('','');
 
-    document.getElementById('dashboard').style.display='block';
+    const dash=document.getElementById('dashboard');
+    dash.classList.add('visible');
     document.getElementById('statusBadge').textContent='CONNECTED';
     document.getElementById('statusBadge').className='status-badge live';
     const dot=document.getElementById('liveDot');
@@ -619,8 +695,6 @@ async function loadData(){
     dot.style.animation='pulse 2s infinite';
     document.getElementById('lastUpdated').textContent='fetched '+new Date().toLocaleTimeString();
 
-    activeYear='all'; activeRange='all';
-    document.querySelectorAll('.range-btn').forEach(b=>b.classList.toggle('active',b.dataset.range==='all'));
     applyFilter();
 
     if(document.getElementById('rememberMe').checked) saveCredentials(sheetId,apiKey,sheetName);
@@ -628,33 +702,30 @@ async function loadData(){
 
   }catch(e){showMsg('Error: '+e.message,'error');}
   btn.disabled=false; btn.textContent='Load Data';
+  if(rBtn) rBtn.disabled=false;
 }
 
 function showMsg(t,type){
   document.getElementById('statusMsg').innerHTML=t?`<div class="message ${type}">${t}</div>`:'';
 }
 
-// ── Year filter ────────────────────────────────────────────────────────────
+// ── Filters ────────────────────────────────────────────────────────────────
 function filterYear(btn){
-  document.querySelectorAll('#yearBtns .filter-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  activeYear=btn.dataset.year;
+  setYear(btn.dataset.year);
+}
+function setYear(yr){
+  activeYear=yr;
+  document.querySelectorAll('#yearBtns .filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.year===yr));
   applyFilter();
 }
-
-// ── Chart range filter ─────────────────────────────────────────────────────
 function setRange(btn){
   document.querySelectorAll('.range-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   activeRange=btn.dataset.range;
-  renderCharts(); // only re-renders charts, not KPIs or tables
+  renderCharts();
 }
-
-// ── Apply all filters ──────────────────────────────────────────────────────
 function applyFilter(){
-  filteredRows=activeYear==='all'
-    ? allRows
-    : allRows.filter(r=>r.year===activeYear);
+  filteredRows=activeYear==='all' ? allRows : allRows.filter(r=>r.year===activeYear);
   renderKPIs();
   renderCharts();
   renderTable();
@@ -665,10 +736,9 @@ function applyFilter(){
   renderGoalTile();
 }
 
-// ── Table year filter ──────────────────────────────────────────────────────
 function buildTableYearFilter(years){
   document.getElementById('tableYearFilters').innerHTML=
-    `<button class="filter-btn" data-ty="all" onclick="setTableYear(this)">All</button>`+
+    `<button class="filter-btn${activeTableYear==='all'?' active':''}" data-ty="all" onclick="setTableYear(this)">All</button>`+
     years.map(y=>`<button class="filter-btn${y===activeTableYear?' active':''}" data-ty="${y}" onclick="setTableYear(this)">${y}</button>`).join('');
 }
 function setTableYear(btn){
@@ -678,7 +748,7 @@ function setTableYear(btn){
   renderTable();
 }
 
-// ── KPIs ───────────────────────────────────────────────────────────────────
+// ── KPIs (with prior-year baseline fix + last-month delta) ────────────────
 function renderKPIs(){
   const rows=filteredRows;
   const incomes=rows.map(r=>r.tinc);
@@ -689,7 +759,15 @@ function renderKPIs(){
   const totalSpend=sum(spends);
   const totalSave =sum(saves);
   const lastNW=rows.length?rows[rows.length-1].networth:0;
-  const nwChg =lastNW-(rows.length?rows[0].networth:0);
+
+  // Use prior month before the filtered slice as baseline when available
+  let baseNW = rows.length ? rows[0].networth : 0;
+  if(rows.length && activeYear!=='all') {
+    const firstIdx = allRows.indexOf(rows[0]);
+    if(firstIdx > 0) baseNW = allRows[firstIdx-1].networth;
+  }
+  const nwChg = lastNW - baseNW;
+
   const spendRate=totalInc>0?(totalSpend/totalInc*100):0;
   const saveRate =totalInc>0?(totalSave /totalInc*100):0;
 
@@ -705,7 +783,16 @@ function renderKPIs(){
   document.getElementById('kpiSaveTotal').textContent=`total ${fmt(totalSave)}`;
 
   document.getElementById('kpiNetworth').textContent=fmt(lastNW);
-  document.getElementById('kpiNetworthSub').textContent=(nwChg>=0?'+':'')+fmt(nwChg)+' growth';
+  document.getElementById('kpiNetworthSub').textContent=(nwChg>=0?'+':'-')+fmt(nwChg)+' growth';
+
+  const lastRow = rows[rows.length-1];
+  const prevRow = rows.length>1 ? rows[rows.length-2] : (allRows.indexOf(lastRow)>0 ? allRows[allRows.indexOf(lastRow)-1] : null);
+  if(lastRow && prevRow) {
+    const lmDiff = lastRow.networth - prevRow.networth;
+    document.getElementById('kpiNetworthLast').textContent=`last mo: ${lmDiff>=0?'+':'-'}${fmt(lmDiff)} (${fmtPct(lastRow.mom)})`;
+  } else {
+    document.getElementById('kpiNetworthLast').textContent='';
+  }
 
   document.getElementById('kpiMom').textContent=fmtPct(avg(momVals));
   document.getElementById('kpiMomSub').textContent=`over ${rows.length} months`;
@@ -713,13 +800,11 @@ function renderKPIs(){
 
 // ── Charts ─────────────────────────────────────────────────────────────────
 function renderCharts(){
-  // Get time-range-sliced rows (respects both year filter AND range filter)
   const rows=getChartRows();
   if(!rows.length) return;
 
   const labels    =getLabels(rows);
   const fullLabels=rows.map(r=>r.month+' '+r.year);
-
   const gridC='rgba(48,54,61,0.6)', tickC='#8b949e', tipBg='#161b22', tipBrd='#30363d';
   const moneyTick=v=>'$'+(Math.abs(v)>=1000?(Math.round(v/1000))+'k':v);
   const moneyTip =v=>'$'+Math.round(v).toLocaleString();
@@ -738,56 +823,28 @@ function renderCharts(){
     }
   };
 
-  // ── 1. Networth + Milestones (NO projection) ───────────────────────────
+  // 1. Networth with inline milestone plugin
   destroyChart('nw');
   const nwData=rows.map(r=>r.networth);
-  const maxNW=Math.max(...nwData);
   document.getElementById('networthMeta').textContent=rows.length?fmt(nwData[nwData.length-1]):'';
-
-  // Milestone lines every $50k up to max networth
-  const milestoneDS=[];
-  for(let v=50000;v<=maxNW;v+=50000){
-    milestoneDS.push({
-      label:'',
-      data:Array(labels.length).fill(v),
-      borderColor:'rgba(110,118,129,0.2)',
-      borderWidth:1,
-      borderDash:[5,5],
-      pointRadius:0,
-      fill:false,
-      tension:0,
-      isMilestone:true,
-    });
-  }
 
   charts['nw']=new Chart(document.getElementById('networthChart').getContext('2d'),{
     type:'line',
-    data:{labels, datasets:[
-      {
-        label:'Networth',
-        data:nwData,
-        borderColor:'#58a6ff',
-        backgroundColor:'rgba(88,166,255,0.07)',
-        borderWidth:2,
-        pointRadius:pr,
-        pointHoverRadius:7,
-        pointHoverBackgroundColor:'#58a6ff',
-        pointHoverBorderColor:'#e6edf3',
-        pointHoverBorderWidth:2,
-        fill:true,
-        tension:0.3,
-      },
-      ...milestoneDS
-    ]},
+    plugins:[milestonePlugin],
+    data:{labels, datasets:[{
+      label:'Networth', data:nwData, borderColor:'#58a6ff',
+      backgroundColor:'rgba(88,166,255,0.07)', borderWidth:2,
+      pointRadius:pr, pointHoverRadius:7, pointHoverBackgroundColor:'#58a6ff',
+      pointHoverBorderColor:'#e6edf3', pointHoverBorderWidth:2,
+      fill:true, tension:0.3,
+    }]},
     options:{
       ...JSON.parse(JSON.stringify(baseOpts)),
       interaction:{mode:'index',intersect:false},
       plugins:{
         ...baseOpts.plugins,
         tooltip:{
-          ...baseOpts.plugins.tooltip,
-          displayColors:false,
-          filter:item=>!item.dataset.isMilestone,
+          ...baseOpts.plugins.tooltip, displayColors:false,
           callbacks:{
             title:ctx=>fullLabels[ctx[0].dataIndex]||'',
             label:ctx=>'Networth: '+moneyTip(ctx.raw)
@@ -800,7 +857,7 @@ function renderCharts(){
     }
   });
 
-  // ── 2. MOM % ───────────────────────────────────────────────────────────
+  // 2. MOM %
   destroyChart('mom');
   const momData=rows.map(r=>r.mom);
   charts['mom']=new Chart(document.getElementById('momChart').getContext('2d'),{
@@ -823,14 +880,14 @@ function renderCharts(){
     }
   });
 
-  // ── 3. Income vs Spend — line chart ───────────────────────────────────
+  // 3. Income vs Spend
   destroyChart('inc');
   charts['inc']=new Chart(document.getElementById('incomeChart').getContext('2d'),{
     type:'line',
     data:{labels, datasets:[
-      {label:'Income',data:rows.map(r=>r.tinc), borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,0.06)', borderWidth:2,pointRadius:pr,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'Spend', data:rows.map(r=>r.spend),borderColor:'#f85149',backgroundColor:'rgba(248,81,73,0.06)', borderWidth:2,pointRadius:pr,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'Saved', data:rows.map(r=>r.save), borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.06)',borderWidth:2,pointRadius:pr,pointHoverRadius:5,fill:false,tension:0.3},
+      {label:'Income',data:rows.map(r=>r.tinc), borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,0.06)', borderWidth:2,pointRadius:pr,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.inc.has(0)},
+      {label:'Spend', data:rows.map(r=>r.spend),borderColor:'#f85149',backgroundColor:'rgba(248,81,73,0.06)', borderWidth:2,pointRadius:pr,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.inc.has(1)},
+      {label:'Saved', data:rows.map(r=>r.save), borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,0.06)',borderWidth:2,pointRadius:pr,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.inc.has(2)},
     ]},
     options:{
       ...JSON.parse(JSON.stringify(baseOpts)),
@@ -845,20 +902,18 @@ function renderCharts(){
     }
   });
 
-  // ── 4. Account Balances — running cumulative total (net of withdrawals) ─
-  // cumHYSA etc. are pre-computed all-time running totals stored on each row.
-  // Slicing rows by range shows the correct balance at each month in that range.
+  // 4. Account Balances
   destroyChart('acct');
   charts['acct']=new Chart(document.getElementById('accountChart').getContext('2d'),{
     type:'line',
     data:{labels, datasets:[
-      {label:'HYSA',    data:rows.map(r=>r.cumHYSA),  borderColor:'#3fb950',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'RBHD',    data:rows.map(r=>r.cumRBHD),  borderColor:'#58a6ff',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'CB',      data:rows.map(r=>r.cumCB),    borderColor:'#d29922',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'FDLTY',   data:rows.map(r=>r.cumFDLTY), borderColor:'#a371f7',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'T-BILL',  data:rows.map(r=>r.cumTBILL), borderColor:'#ff9f43',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'ROTH IRA',data:rows.map(r=>r.cumROTH),  borderColor:'#39d353',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3},
-      {label:'HSA',     data:rows.map(r=>r.cumHSA),   borderColor:'#56d1ff',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3},
+      {label:'HYSA',    data:rows.map(r=>r.cumHYSA),  borderColor:'#3fb950',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.acct.has(0)},
+      {label:'RBHD',    data:rows.map(r=>r.cumRBHD),  borderColor:'#58a6ff',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.acct.has(1)},
+      {label:'CB',      data:rows.map(r=>r.cumCB),    borderColor:'#d29922',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.acct.has(2)},
+      {label:'FDLTY',   data:rows.map(r=>r.cumFDLTY), borderColor:'#a371f7',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.acct.has(3)},
+      {label:'T-BILL',  data:rows.map(r=>r.cumTBILL), borderColor:'#ff9f43',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.acct.has(4)},
+      {label:'ROTH IRA',data:rows.map(r=>r.cumROTH),  borderColor:'#39d353',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.acct.has(5)},
+      {label:'HSA',     data:rows.map(r=>r.cumHSA),   borderColor:'#56d1ff',borderWidth:1.5,pointRadius:0,pointHoverRadius:5,fill:false,tension:0.3,hidden:hiddenDatasets.acct.has(6)},
     ]},
     options:{
       ...JSON.parse(JSON.stringify(baseOpts)),
@@ -873,9 +928,9 @@ function renderCharts(){
     }
   });
 
-  // ── 5. Portfolio Donut ─────────────────────────────────────────────────
+  // 5. Portfolio Donut
   destroyChart('donut');
-  const portfolio=parsePortfolio().sort((a,b)=>b.value-a.value); // biggest first
+  const portfolio=parsePortfolio().sort((a,b)=>b.value-a.value);
   if(portfolio.length){
     const total=sum(portfolio.map(p=>p.value));
     const colors=portfolio.map((_,i)=>DONUT_COLORS[i%DONUT_COLORS.length]);
@@ -902,7 +957,6 @@ function renderCharts(){
   }
 }
 
-// ── Portfolio parser ───────────────────────────────────────────────────────
 function parsePortfolio(){
   const rows=window._keyInfoRows||[];
   if(rows.length<2) return [];
@@ -916,7 +970,7 @@ function parsePortfolio(){
     .map(r=>({name:String(r[0]),value:parseMoney(r[curIdx])}));
 }
 
-// ── Annual Summary ─────────────────────────────────────────────────────────
+// ── Annual Summary (clickable rows highlight activeYear) ───────────────────
 function renderAnnualSummary(){
   const years=[...new Set(allRows.map(r=>r.year))].sort();
   const summaries=years.map(yr=>{
@@ -932,7 +986,8 @@ function renderAnnualSummary(){
   document.getElementById('annualBody').innerHTML=[...summaries].reverse().map((s,i,arr)=>{
     const prev=arr[i+1];
     const yoy=prev?((s.endNW-prev.endNW)/prev.endNW*100):null;
-    return`<tr>
+    const cls=activeYear===s.yr?'clickable active-yr':'clickable';
+    return`<tr class="${cls}" onclick="setYear(activeYear==='${s.yr}'?'all':'${s.yr}')">
       <td>${s.yr}</td>
       <td class="amt">${fmt(s.totalInc)}</td>
       <td class="neg">${fmt(s.totalSpend)}</td>
@@ -995,7 +1050,6 @@ function renderKeyInfo(){
   </div>`;
 }
 
-
 // ── Disc Tile ─────────────────────────────────────────────────────────────
 function renderDiscTile() {
   const tile = document.getElementById('discTile');
@@ -1019,20 +1073,11 @@ function computeYearlyGains() {
   return years.map((yr, i) => {
     const yRows   = allRows.filter(r=>r.year===yr);
     const last    = yRows[yRows.length-1];
-
-    // Previous year's final row
     const prevYears = i > 0 ? allRows.filter(r=>r.year===years[i-1]) : [];
     const prev      = prevYears.length ? prevYears[prevYears.length-1] : null;
-
-    // Income savings = change in cumulative income save year over year
     const incSave = last.cumIncSave - (prev ? prev.cumIncSave : 0);
-
-    // Total networth change for the year
     const totalGain = last.networth - (prev ? prev.networth : 0);
-
-    // Investment returns = what's left after income savings
     const invReturn = totalGain - incSave;
-
     return { year:yr, incSave, invReturn, totalGain };
   });
 }
@@ -1041,255 +1086,131 @@ function renderGainsChart() {
   destroyChart('gains');
   const canvas = document.getElementById('gainsChart');
   if(!canvas || !allRows.length) return;
-
   const data = computeYearlyGains();
   if(!data.length) return;
-
-  // If cumIncSave column is missing (all zero), show a note and bail gracefully
   const hasColX = data.some(d => d.incSave !== 0);
 
   const gridC  = 'rgba(48,54,61,0.6)', tickC = '#8b949e';
   const tipBg  = '#161b22', tipBrd = '#30363d';
-  const moneyTick = v => {
-    const abs = Math.abs(v);
-    return (v < 0 ? '-' : '') + '$' + (abs >= 1000 ? Math.round(abs/1000) + 'k' : abs);
-  };
+  const moneyTick = v => (v < 0 ? '-' : '') + '$' + (Math.abs(v) >= 1000 ? Math.round(Math.abs(v)/1000) + 'k' : Math.abs(v));
   const moneyFmt = v => (v >= 0 ? '+' : '-') + '$' + Math.abs(Math.round(v)).toLocaleString();
-
-  const incData = data.map(d => d.incSave);
-  const invData = data.map(d => d.invReturn);
-  const totData = data.map(d => d.totalGain);
-  const invColors  = invData.map(v => v >= 0 ? 'rgba(63,185,80,0.80)'  : 'rgba(248,81,73,0.80)');
-  const invBorders = invData.map(v => v >= 0 ? '#3fb950' : '#f85149');
 
   charts['gains'] = new Chart(canvas.getContext('2d'), {
     data:{
       labels: data.map(d => d.year),
       datasets:[
-        {
-          type:'bar',
-          label:'Income Savings',
-          data: incData,
-          backgroundColor:'rgba(88,166,255,0.78)',
-          borderColor:'#58a6ff',
-          borderWidth:1.5,
-          borderRadius:5,
-          order:2,
-        },
-        {
-          type:'bar',
-          label:'Investment Returns',
-          data: invData,
-          backgroundColor: invColors,
-          borderColor: invBorders,
-          borderWidth:1.5,
-          borderRadius:5,
-          order:2,
-        },
-        {
-          type:'line',
-          label:'Total NW Change',
-          data: totData,
-          borderColor:'rgba(163,113,247,0.9)',
-          backgroundColor:'transparent',
-          borderWidth:2.5,
-          borderDash:[5,4],
-          pointBackgroundColor:'#a371f7',
-          pointBorderColor:'#0d1117',
-          pointBorderWidth:2,
-          pointRadius:6,
-          pointHoverRadius:8,
-          tension:0.3,
-          order:1,
-        }
+        { type:'bar', label:'Income Savings', data: data.map(d=>d.incSave), backgroundColor:'rgba(88,166,255,0.78)', borderColor:'#58a6ff', borderWidth:1.5, borderRadius:5, order:2 },
+        { type:'bar', label:'Investment Returns', data: data.map(d=>d.invReturn), backgroundColor: data.map(d=>d.invReturn>=0?'rgba(63,185,80,0.80)':'rgba(248,81,73,0.80)'), borderColor: data.map(d=>d.invReturn>=0?'#3fb950':'#f85149'), borderWidth:1.5, borderRadius:5, order:2 },
+        { type:'line', label:'Total NW Change', data: data.map(d=>d.totalGain), borderColor:'rgba(163,113,247,0.9)', backgroundColor:'transparent', borderWidth:2.5, borderDash:[5,4], pointBackgroundColor:'#a371f7', pointBorderColor:'#0d1117', pointBorderWidth:2, pointRadius:6, pointHoverRadius:8, tension:0.3, order:1 }
       ]
     },
     options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      interaction:{mode:'index', intersect:false},
+      responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
       plugins:{
         legend:{display:false},
         tooltip:{
-          backgroundColor:tipBg,
-          borderColor:tipBrd,
-          borderWidth:1,
-          titleColor:'#e6edf3',
-          bodyColor:'#8b949e',
-          padding:12,
+          backgroundColor:tipBg, borderColor:tipBrd, borderWidth:1, titleColor:'#e6edf3', bodyColor:'#8b949e', padding:12,
           callbacks:{
             title: ctx => ctx[0].label + ' — Annual Breakdown',
             label: ctx => {
               const v = ctx.raw;
-              if(ctx.dataset.label==='Income Savings')
-                return '  💼 Income Savings:      ' + moneyFmt(v);
-              if(ctx.dataset.label==='Investment Returns')
-                return '  📈 Investment Returns:  ' + moneyFmt(v);
-              if(ctx.dataset.label==='Total NW Change')
-                return '  ∑  Total NW Change:     ' + moneyFmt(v);
-              return '';
+              if(ctx.dataset.label==='Income Savings') return '  Income Savings:      ' + moneyFmt(v);
+              if(ctx.dataset.label==='Investment Returns') return '  Investment Returns:  ' + moneyFmt(v);
+              return '  Total NW Change:     ' + moneyFmt(v);
             },
             afterBody: ctx => {
-              const d    = data[ctx[0].dataIndex];
-              const tot  = d.totalGain;
-              if(!tot || !hasColX) return hasColX ? [] : ['','  ⚠ Cumulative income save column not found — income split unavailable'];
-              const iPct = Math.round(d.incSave   / tot * 100);
-              const vPct = Math.round(d.invReturn / tot * 100);
-              return ['', `  Income ${iPct}%  ·  Investments ${vPct}%`];
+              const d = data[ctx[0].dataIndex], tot = d.totalGain;
+              if(!tot || !hasColX) return hasColX ? [] : ['','  ⚠ Cumulative income save column not found'];
+              return ['', `  Income ${Math.round(d.incSave/tot*100)}%  ·  Investments ${Math.round(d.invReturn/tot*100)}%`];
             }
           }
         }
       },
       scales:{
-        x:{
-          ticks:{color:tickC, font:{family:"'IBM Plex Mono'", size:12}, maxRotation:0},
-          grid:{color:gridC, drawBorder:false}
-        },
-        y:{
-          ticks:{color:tickC, font:{family:"'IBM Plex Mono'", size:11}, padding:6, callback:moneyTick},
-          grid:{color:gridC, drawBorder:false}
-        }
+        x:{ ticks:{color:tickC, font:{family:"'IBM Plex Mono'", size:12}, maxRotation:0}, grid:{color:gridC, drawBorder:false} },
+        y:{ ticks:{color:tickC, font:{family:"'IBM Plex Mono'", size:11}, padding:6, callback:moneyTick}, grid:{color:gridC, drawBorder:false} }
       }
     }
   });
-
-  // If the cumulative income save column is missing, overlay a warning on the canvas
-  if(!hasColX) {
-    const ctx2 = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    ctx2.fillStyle = 'rgba(210,153,34,0.15)';
-    ctx2.fillRect(0, 0, W, H);
-    ctx2.fillStyle = '#d29922';
-    ctx2.font = "14px 'IBM Plex Mono'";
-    ctx2.textAlign = 'center';
-    ctx2.fillText('Cumulative income save column not found in sheet', W/2, H/2 - 12);
-    ctx2.fillText('Income vs Investment split unavailable', W/2, H/2 + 16);
-  }
 }
 
-
-// ── Goal Tile ──────────────────────────────────────────────────────────────
-//
-// Projection model: two-component annuity formula
-//   FV = PV*(1+r)^n + PMT*((1+r)^n - 1)/r
-//
-// Where:
-//   PV  = current networth
-//   r   = monthly investment return rate (annual rate / 12)
-//   n   = months to project
-//   PMT = avg monthly savings (dynamic from recent 12 months of SAVE data)
-//
-// Why not use MOM%?
-//   Historical MOM% is inflated by early months when networth was tiny
-//   (~$2,748). Even with decay weighting, those rates don't reflect realistic
-//   forward growth at $267k+ scale.
-//
-// Annual return assumptions per scenario:
-//   Conservative : 5%  (underperforming markets / flat period)
-//   Realistic    : 9%  (close to S&P500 long-run avg, suits VOO-heavy portfolio)
-//   Ambitious    : 14% (strong bull market / crypto upside)
-
+// ── Goal Tile (with target selector + extra savings slider) ───────────────
 function addMonths(lastRow, n) {
   const mIdx   = MONTH_NAMES.indexOf(lastRow.month);
   const yr     = parseInt(lastRow.year);
   const totalM = mIdx + n;
   return { month: MONTH_NAMES[totalM % 12], year: yr + Math.floor(totalM / 12) };
 }
-
-// Standard annuity FV formula — months to reach target
-function monthsToTargetAnnuity(pv, annualRate, pmt, target=1000000) {
+function monthsToTargetAnnuity(pv, annualRate, pmt, target) {
   if(pv >= target) return 0;
-  const r = annualRate / 12;          // monthly rate
-  if(r <= 0) {
-    return pmt > 0 ? Math.ceil((target - pv) / pmt) : null;
-  }
-  // Solve: target = pv*(1+r)^n + pmt*((1+r)^n - 1)/r
+  const r = annualRate / 12;
+  if(r <= 0) return pmt > 0 ? Math.ceil((target - pv) / pmt) : null;
   const x = (target + pmt/r) / (pv + pmt/r);
-  if(x <= 1) return null; // never reaches target at this rate
+  if(x <= 1) return null;
   return Math.ceil(Math.log(x) / Math.log(1 + r));
 }
-
-// Observed weighted MOM (shown as context, not used for projection)
 function computeWeightedMOM(rows, decay=0.94) {
   const vals = rows.map(r=>r.mom/100).filter(isFinite);
-  const n    = vals.length;
-  if(!n) return 0;
+  if(!vals.length) return 0;
   let wSum=0, wTotal=0;
-  for(let i=0;i<n;i++){
-    const w = Math.pow(decay, n-1-i);
-    wSum  += vals[i]*w;
-    wTotal+= w;
+  for(let i=0;i<vals.length;i++){
+    const w = Math.pow(decay, vals.length-1-i);
+    wSum+=vals[i]*w; wTotal+=w;
   }
   return wSum/wTotal;
 }
 
-// Global state for selected scenario
-let selectedScenario = 'realistic';
+function setGoalTarget(val) { goalTarget = val; renderGoalTile(); }
+function setExtraSave(val)  { extraMonthlySave = parseInt(val,10)||0; renderGoalTile(); }
+function selectScenario(key){ selectedScenario = key; renderGoalTile(); }
 
 function renderGoalTile() {
   const tile = document.getElementById('goalTile');
   if(!allRows.length){ tile.innerHTML=''; return; }
 
-  const TARGET  = 1000000;
+  const TARGET  = goalTarget;
   const lastNW  = allRows[allRows.length-1].networth;
   const pct     = Math.min((lastNW/TARGET)*100, 100);
   const lastRow = allRows[allRows.length-1];
-
-  // Dynamic PMT: avg of last 12 months SAVE (updates as more data added)
   const recent12 = allRows.slice(-12);
   const avgSave  = recent12.reduce((s,r)=>s+r.save, 0) / recent12.length;
-
-  // Observed weighted MOM (context only)
   const wMOM = computeWeightedMOM(allRows);
 
   const scenarios = [
-    { key:'conservative', label:'Conservative', cls:'conservative',
-      annualRate:0.05, pmtFactor:0.9,
-      note:'5% annual return · markets underperform' },
-    { key:'realistic',    label:'Realistic',    cls:'realistic',
-      annualRate:0.09, pmtFactor:1.0,
-      note:'9% annual return · S&P500 long-run avg' },
-    { key:'ambitious',    label:'Ambitious',    cls:'ambitious',
-      annualRate:0.14, pmtFactor:1.1,
-      note:'14% annual return · strong bull market' },
+    { key:'conservative', label:'Conservative', cls:'conservative', annualRate:0.05, pmtFactor:0.9, note:'5% annual return · markets underperform' },
+    { key:'realistic',    label:'Realistic',    cls:'realistic',    annualRate:0.09, pmtFactor:1.0, note:'9% annual return · S&P500 long-run avg' },
+    { key:'ambitious',    label:'Ambitious',    cls:'ambitious',    annualRate:0.14, pmtFactor:1.1, note:'14% annual return · strong bull market' },
   ];
 
-  // Milestone markers at 12.5% intervals
-  const milestones = [12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
-  const milestonesHTML = milestones.map(p => {
-    const isMajor = p % 25 === 0; // 25%, 50%, 75%, 100%
-    return `<div class="milestone-mark ${isMajor?'major':''}" style="left:${p}%;"
-                 title="$${(p*10).toFixed(p===12.5||p===37.5||p===62.5||p===87.5?1:0)}k"></div>`;
-  }).join('');
+  const targetOptions = [500000, 750000, 1000000, 1500000, 2000000];
+  const targetPillsHTML = targetOptions.map(v =>
+    `<button class="target-pill${v===TARGET?' active':''}" onclick="setGoalTarget(${v})">${fmtTargetLabel(v)}</button>`
+  ).join('');
 
-  const milestoneLabels = [0, 125, 250, 375, 500, 625, 750, 875, 1000].map((v,i) => {
-    const show = i % 2 === 0 || v === 1000; // show every other + always $1M
-    return show ? `<span>$${v}k</span>` : '<span></span>';
-  }).join('');
+  const milestones = [12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
+  const milestonesHTML = milestones.map(p =>
+    `<div class="milestone-mark ${p%25===0?'major':''}" style="left:${p}%;"></div>`
+  ).join('');
+  const milestoneLabels = [0, 0.25, 0.5, 0.75, 1].map(f => `<span>${fmtTargetLabel(Math.round(TARGET*f))}</span>`).join('');
 
   function scenarioHTML(sc) {
-    const pmt  = avgSave * sc.pmtFactor;
-    const mos  = monthsToTargetAnnuity(lastNW, sc.annualRate, pmt);
+    const pmt  = avgSave * sc.pmtFactor + extraMonthlySave;
+    const mos  = monthsToTargetAnnuity(lastNW, sc.annualRate, pmt, TARGET);
     const isSelected = selectedScenario === sc.key;
-
     if(mos === 0) return `<div class="scenario-card ${sc.cls} ${isSelected?'selected':''}" onclick="selectScenario('${sc.key}')">
       <div class="scenario-label"><div class="scenario-radio"></div>${sc.label}</div>
       <div class="scenario-date" style="color:var(--green)">Already there!</div>
     </div>`;
-
     if(!mos) return `<div class="scenario-card ${sc.cls} ${isSelected?'selected':''}" onclick="selectScenario('${sc.key}')">
       <div class="scenario-label"><div class="scenario-radio"></div>${sc.label}</div>
       <div class="scenario-date" style="color:var(--red)">Not reachable</div>
       <div class="scenario-detail">Increase savings or return rate</div>
     </div>`;
-
     const {month:tMo, year:tYr} = addMonths(lastRow, mos);
-    const yrs = (mos/12).toFixed(1);
-
     return `<div class="scenario-card ${sc.cls} ${isSelected?'selected':''}" onclick="selectScenario('${sc.key}')">
       <div class="scenario-label"><div class="scenario-radio"></div>${sc.label}</div>
       <div class="scenario-date">${tMo.slice(0,3)} ${tYr}</div>
-      <div class="scenario-detail">${mos} months · ${yrs} yrs away</div>
+      <div class="scenario-detail">${mos} months · ${(mos/12).toFixed(1)} yrs away</div>
       <div class="scenario-rate">${sc.note}<br>+ ${fmt(Math.round(pmt))}/mo savings</div>
     </div>`;
   }
@@ -1298,14 +1219,21 @@ function renderGoalTile() {
   <div class="goal-tile">
     <div class="goal-header">
       <div>
-        <div class="goal-title">&#127919; $1M Networth Goal</div>
+        <div class="goal-title">&#127919; ${fmtTargetLabel(TARGET)} Networth Goal</div>
         <div class="goal-sub" style="margin-top:4px;">
-          ${fmt(lastNW)} of ${fmt(TARGET)} &nbsp;·&nbsp; ${fmt(TARGET-lastNW)} to go
+          ${fmt(lastNW)} of ${fmt(TARGET)} &nbsp;·&nbsp; ${lastNW>=TARGET?'Goal reached!':fmt(TARGET-lastNW)+' to go'}
           &nbsp;·&nbsp; observed MOM: <span style="color:var(--muted)">${(wMOM*100).toFixed(2)}%</span>
-          <span style="color:var(--muted2);margin-left:4px;">(inflated by early low-base — not used)</span>
         </div>
       </div>
       <div class="goal-pct">${pct.toFixed(1)}%</div>
+    </div>
+    <div class="goal-controls">
+      <div class="target-pills"><span class="filter-label">TARGET</span>${targetPillsHTML}</div>
+      <div class="extra-save-wrap">
+        <span>Extra save/mo:</span>
+        <input type="range" min="0" max="5000" step="250" value="${extraMonthlySave}" oninput="setExtraSave(this.value)" />
+        <strong style="color:var(--blue);min-width:52px;">+${fmt(extraMonthlySave)}</strong>
+      </div>
     </div>
     <div class="progress-track" id="goalProgressTrack">
       <div class="progress-fill" style="width:${pct.toFixed(1)}%"></div>
@@ -1313,31 +1241,21 @@ function renderGoalTile() {
       <div class="progress-tooltip" id="goalProgressTooltip"></div>
     </div>
     <div class="milestone-labels">${milestoneLabels}</div>
-    <div class="goal-sub" style="margin-bottom:16px;">
+    <div class="goal-sub" style="margin-bottom:4px;">
       Projection: <strong style="color:var(--text)">annuity formula</strong>
-      &nbsp;·&nbsp; PMT = ${fmt(Math.round(avgSave))}/mo
-      <span style="color:var(--muted2)">(last 12mo avg · updates dynamically)</span>
+      &nbsp;·&nbsp; Base PMT = ${fmt(Math.round(avgSave))}/mo
+      <span style="color:var(--muted2)">(last 12mo avg)</span>
     </div>
-    <div class="goal-scenarios">
-      ${scenarios.map(scenarioHTML).join('')}
-    </div>
+    <div class="goal-scenarios">${scenarios.map(scenarioHTML).join('')}</div>
   </div>`;
 
-  // Attach hover handlers with scenario context
-  attachProgressHover(scenarios, avgSave, lastRow, lastNW);
+  attachProgressHover(scenarios, avgSave, lastRow, lastNW, TARGET);
 }
 
-function selectScenario(key) {
-  selectedScenario = key;
-  renderGoalTile();
-}
-
-function attachProgressHover(scenarios, avgSave, lastRow, lastNW) {
+function attachProgressHover(scenarios, avgSave, lastRow, lastNW, TARGET) {
   const track   = document.getElementById('goalProgressTrack');
   const tooltip = document.getElementById('goalProgressTooltip');
   if(!track || !tooltip) return;
-
-  const TARGET = 1000000;
   const sc = scenarios.find(s => s.key === selectedScenario);
 
   track.addEventListener('mousemove', (e) => {
@@ -1350,22 +1268,19 @@ function attachProgressHover(scenarios, avgSave, lastRow, lastNW) {
     if(val <= lastNW) {
       line2 = '<span style="color:var(--green)"> ✓ achieved</span>';
     } else {
-      const pmt = avgSave * sc.pmtFactor;
+      const pmt = avgSave * sc.pmtFactor + extraMonthlySave;
       const mos = monthsToTargetAnnuity(lastNW, sc.annualRate, pmt, val);
       if(mos) {
         const {month, year} = addMonths(lastRow, mos);
         line2 = `<span style="color:var(--muted)"> → ${month.slice(0,3)} ${year} <span style="color:var(--muted2)">(${sc.label})</span></span>`;
       }
     }
-
     tooltip.innerHTML = `<strong>${fmt(Math.round(val))}</strong>${line2}`;
-    // Keep tooltip within track bounds
-    const tipW = 220;
+    tooltip.style.display = 'block';
+    const tipW = tooltip.offsetWidth || 180;
     const clampedX = Math.min(Math.max(x, tipW/2), rect.width - tipW/2);
     tooltip.style.left = clampedX + 'px';
-    tooltip.style.display = 'block';
   });
-
   track.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
 }
 
@@ -1376,9 +1291,14 @@ function toggleSetup(){
   body.style.display=open?'block':'none';
   arrow.style.transform=open?'rotate(180deg)':'rotate(0deg)';
 }
+function togglePrivacy(){
+  const on=document.body.classList.toggle('privacy-mode');
+  document.getElementById('privacyBtn').classList.toggle('active',on);
+}
 document.addEventListener('DOMContentLoaded',loadSaved);
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&['sheetId','apiKey'].includes(document.activeElement.id)) loadData();
+  if((e.key==='p'||e.key==='P') && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) togglePrivacy();
 });
 
 // ── Password Gate ──────────────────────────────────────────────────────────
@@ -1387,11 +1307,10 @@ const PW_SESSION_KEY = 'fin_dash_auth';
 
 function checkPassword() {
   const input = document.getElementById('pwInput');
-  const val   = input.value.trim();
-  if(val === PW_CORRECT) {
+  if(input.value.trim() === PW_CORRECT) {
     sessionStorage.setItem(PW_SESSION_KEY, '1');
     document.getElementById('pwGate').style.display = 'none';
-    document.getElementById('pwInput').value = '';
+    input.value = '';
   } else {
     input.classList.add('error');
     document.getElementById('pwError').textContent = 'Incorrect password. Try again.';
@@ -1402,22 +1321,16 @@ function checkPassword() {
     }, 1200);
   }
 }
-
-// Check session on load — if already authenticated this session, skip gate
 (function() {
   if(sessionStorage.getItem(PW_SESSION_KEY) === '1') {
     document.getElementById('pwGate').style.display = 'none';
   } else {
-    // Delay focus slightly so mobile keyboards don't immediately pop up
     setTimeout(() => document.getElementById('pwInput').focus(), 100);
   }
 })();
-
-// Allow Enter key to submit password
-document.getElementById('pwInput').addEventListener('keydown', function(e) {
+document.getElementById('pwInput').addEventListener('keydown', e => {
   if(e.key === 'Enter') checkPassword();
 });
-
 document.getElementById('rememberMe').addEventListener('change',function(){
   if(!this.checked) clearCredentials();
 });
