@@ -593,20 +593,20 @@ function renderAll(){
   const totalTaxWd = sum(db.taxWithdrawals.map(t=>Number(t.amount)||0));
   const liquidAccounts = db.accounts.filter(a=>a.type==='checking'||a.type==='cash');
   const liquidTotal = sum(liquidAccounts.map(a=>balMap[a.id]||0));
-  const expectedLiquid = totalCashLeftAll + totalTaxWd;
-  const discrepancy = expectedLiquid - liquidTotal;
+  const discrepancy = totalCashLeftAll + totalTaxWd;
 
   document.getElementById('kpiDisc').textContent = fmt(discrepancy);
-  document.getElementById('kpiDiscSub').textContent = `liquid: ${fmt(liquidTotal)}`;
+  document.getElementById('kpiDiscSub').textContent = `TINC-TEXP + tax wd`;
   document.getElementById('reconSummary').innerHTML = `
     <div>Cumulative Cash Left (TINC - TEXP): <strong class="amt">${fmt(totalCashLeftAll)}</strong></div>
     <div>Plus Tax Withdrawals: <strong class="pos">+${fmt(totalTaxWd)}</strong></div>
-    <div>Expected Liquid (Checking + Cash): <strong class="pos">${fmt(expectedLiquid)}</strong></div>
     <div style="border-top:1px solid var(--border);margin:8px 0;padding-top:8px;">
-      ${liquidAccounts.map(a=>`<div>${esc(a.name)}: <span>${fmt(balMap[a.id]||0)}</span></div>`).join('')}
-      <div>Actual Liquid Total: <strong class="amt">${fmt(liquidTotal)}</strong></div>
+      Discrepancy (Y1 logic): <strong style="color:${Math.abs(discrepancy)<50?'var(--green)':'var(--amber)'}">${fmt(discrepancy)}</strong>
     </div>
-    <div>Discrepancy: <strong style="color:${Math.abs(discrepancy)<50?'var(--green)':'var(--amber)'}">${fmt(discrepancy)}</strong></div>
+    <div style="margin-top:8px;color:var(--muted2);font-size:11px;">
+      Liquid snapshot (info only): ${fmt(liquidTotal)}
+      (${liquidAccounts.map(a=>`${esc(a.name)}: ${fmt(balMap[a.id]||0)}`).join(', ')})
+    </div>
   `;
 
   // Monthly Table
