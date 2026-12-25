@@ -593,7 +593,8 @@ function renderAll(){
   const totalTaxWd = sum(db.taxWithdrawals.map(t=>Number(t.amount)||0));
   const liquidAccounts = db.accounts.filter(a=>a.type==='checking'||a.type==='cash');
   const liquidTotal = sum(liquidAccounts.map(a=>balMap[a.id]||0));
-  const discrepancy = totalCashLeftAll - liquidTotal;
+  const expectedLiquid = totalCashLeftAll - totalTaxWd;
+  const discrepancy = expectedLiquid - liquidTotal;
   document.getElementById('kpiDisc').textContent = fmt(discrepancy);
   document.getElementById('kpiDiscSub').textContent = `liquid: ${fmt(liquidTotal)}`;
   document.getElementById('reconSummary').innerHTML = `
