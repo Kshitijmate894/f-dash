@@ -134,7 +134,7 @@
   .page-sub{font-size:12px;color:var(--muted2);font-family:var(--mono);margin-top:2px;}
   .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 
-  /* ── Segmented Year Control ── */
+  /* ── Segmented Controls ── */
   .segmented{
     display:inline-flex;background:rgba(16,20,29,0.9);
     border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;
@@ -218,15 +218,16 @@
 
   /* ── Charts Layout ── */
   .charts-two{display:grid;grid-template-columns:1.2fr 0.8fr;gap:16px;margin-top:16px;}
+  .alloc-grid{display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:center;}
   .canvas-wrap{position:relative;width:100%;}
-  .legend-list{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+  .legend-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 24px;}
   .legend-row{
     display:flex;align-items:center;justify-content:space-between;
-    font-family:var(--mono);font-size:12px;padding:4px 0;
-    border-bottom:1px dashed rgba(148,163,184,0.08);
+    font-family:var(--mono);font-size:12px;padding:6px 0;
+    border-bottom:1px dashed rgba(148,163,184,0.1);
   }
   .legend-left{display:flex;align-items:center;gap:8px;color:var(--text);}
-  .legend-dot{width:8px;height:8px;border-radius:3px;}
+  .legend-dot{width:8px;height:8px;border-radius:3px;flex-shrink:0;}
   .legend-pct{color:var(--muted2);font-size:11px;margin-left:6px;}
 
   /* ── Tables ── */
@@ -247,8 +248,13 @@
   thead th:first-child,thead th:nth-child(2),thead th:last-child{text-align:left;}
   tbody tr{border-bottom:1px solid rgba(148,163,184,0.07);transition:background 0.12s;}
   tbody tr:hover{background:rgba(56,189,248,0.05);}
-  tbody td{padding:10px 14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
-  tbody td:first-child,tbody td:nth-child(2),tbody td:last-child{text-align:left;}
+  tbody td{padding:10px 14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top;}
+  tbody td:first-child,tbody td:nth-child(2){text-align:left;}
+  tbody td.notes-cell{
+    text-align:left;color:var(--muted2);
+    white-space:normal;word-break:break-word;
+    min-width:180px;max-width:340px;line-height:1.45;
+  }
   .badge{
     display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500;
   }
@@ -283,6 +289,12 @@
   .btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--text);}
   .btn-ghost:hover{background:var(--card-hover);border-color:var(--border-strong);}
 
+  .flow-header-row{
+    display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;
+    padding:4px 0 8px;border-bottom:1px solid var(--border-strong);
+    font-family:var(--mono);font-size:10px;font-weight:600;
+    text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);
+  }
   .flow-row{
     display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;align-items:center;
     padding:10px 0;border-bottom:1px solid rgba(148,163,184,0.08);
@@ -290,7 +302,7 @@
   .flow-name{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:500;}
   .flow-tag{font-size:10px;color:var(--muted2);margin-left:6px;font-weight:400;}
   .preview-strip{
-    display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
     background:rgba(8,10,15,0.55);border:1px solid var(--border);
     border-radius:12px;padding:16px 18px;margin-top:18px;
   }
@@ -376,7 +388,7 @@
   .tab-view.active{display:block;animation:fadeIn 0.25s ease;}
 
   @media(max-width:980px){
-    .hero-grid,.charts-two,.preview-strip{grid-template-columns:1fr;}
+    .hero-grid,.charts-two,.preview-strip,.alloc-grid{grid-template-columns:1fr;}
   }
   @media(max-width:760px){
     .app-shell{flex-direction:column;}
@@ -523,15 +535,31 @@
             <div class="kpi-sub" id="kpiSaveSub">—</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-label">Cash Disc (Y1)</span><span class="kpi-pill amber">RECON</span></div>
+            <div class="kpi-top"><span class="kpi-label">Cash Discrepancy</span><span class="kpi-pill amber">RECON</span></div>
             <div class="kpi-value" style="color:var(--amber);" id="kpiDisc">—</div>
             <div class="kpi-sub">TINC−TEXP + tax wd</div>
           </div>
         </div>
       </div>
 
-      <!-- Primary Cash Flow Chart -->
+      <!-- Full-Width Total Net Worth Projection Chart with Milestones -->
       <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Total Net Worth & $1M Roadmap</span>
+            <div class="card-meta" id="nwMeta" style="margin-top:2px;">$50K milestones · 6-month intervals · capped at $1M</div>
+          </div>
+          <div class="segmented" id="scenarioBtns">
+            <button class="seg-btn" data-sc="conservative" onclick="setScenario('conservative',this)">Conservative (5%)</button>
+            <button class="seg-btn active" data-sc="realistic" onclick="setScenario('realistic',this)">Realistic (8%)</button>
+            <button class="seg-btn" data-sc="optimistic" onclick="setScenario('optimistic',this)">Optimistic (11%)</button>
+          </div>
+        </div>
+        <div class="canvas-wrap" style="height:310px;"><canvas id="networthChart"></canvas></div>
+      </div>
+
+      <!-- Primary Cash Flow Chart -->
+      <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Cash Flow Trend</span>
           <span class="card-meta">Income · Spend (excl. inv) · Saved</span>
@@ -539,22 +567,23 @@
         <div class="canvas-wrap" style="height:270px;"><canvas id="incomeChart"></canvas></div>
       </div>
 
-      <!-- Cumulative Accounts + Portfolio Allocation -->
-      <div class="charts-two">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Cumulative Invested by Account</span>
-            <span class="card-meta">net of withdrawals</span>
-          </div>
-          <div class="canvas-wrap" style="height:290px;"><canvas id="accountChart"></canvas></div>
+      <!-- Full-Width Cumulative Invested by Account -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <span class="card-title">Cumulative Invested by Account</span>
+          <span class="card-meta">net of withdrawals</span>
         </div>
+        <div class="canvas-wrap" style="height:290px;"><canvas id="accountChart"></canvas></div>
+      </div>
 
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">Portfolio Allocation</span>
-            <span class="card-meta" id="donutMeta">latest snapshot</span>
-          </div>
-          <div class="canvas-wrap" style="height:190px;"><canvas id="donutChart"></canvas></div>
+      <!-- Full-Width Portfolio Allocation (ALL Accounts) -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <span class="card-title">Portfolio Allocation</span>
+          <span class="card-meta" id="donutMeta">latest snapshot · all accounts</span>
+        </div>
+        <div class="alloc-grid">
+          <div class="canvas-wrap" style="height:240px;"><canvas id="donutChart"></canvas></div>
           <div class="legend-list" id="donutLegend"></div>
         </div>
       </div>
@@ -610,14 +639,18 @@
 
         <div style="border-top:1px solid var(--border);padding-top:16px;">
           <div class="card-title" style="margin-bottom:10px;">Investment Account Flows</div>
-          <div id="flowInputsContainer"><span class="card-meta">Sync backend to load accounts…</span></div>
+          <div class="flow-header-row">
+            <div>Account</div>
+            <div>Deposit (Credit)</div>
+            <div>Withdrawal (Debit)</div>
+          </div>
+          <div id="flowInputsContainer"><span class="card-meta" style="display:block;padding-top:10px;">Sync backend to load accounts…</span></div>
         </div>
 
         <div class="preview-strip">
           <div><div class="preview-lbl">Total Income</div><div class="preview-val pos" id="prevTinc">$0</div></div>
           <div><div class="preview-lbl">Spend (excl. Inv)</div><div class="preview-val neg" id="prevSpend">$0</div></div>
           <div><div class="preview-lbl">Saved</div><div class="preview-val" style="color:var(--blue);" id="prevSave">$0</div></div>
-          <div><div class="preview-lbl">Cash Left</div><div class="preview-val" style="color:var(--amber);" id="prevCash">$0</div></div>
         </div>
 
         <div style="margin-top:20px;">
@@ -648,7 +681,7 @@
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="card">
             <div class="card-header">
-              <span class="card-title">Cash Reconciliation (Y1 Logic)</span>
+              <span class="card-title">Cash Reconciliation</span>
             </div>
             <div id="reconSummary"><span class="card-meta">Sync backend to calculate…</span></div>
           </div>
@@ -692,11 +725,12 @@
 <script>
 const STORE_KEY = 'f_dash_apps_script_creds';
 const MONTH_ORDER = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const COLORS = ['#10b981','#38bdf8','#a78bfa','#f59e0b','#f43f5e','#2dd4bf','#60a5fa','#fb923c','#c084fc','#4ade80'];
+const COLORS = ['#10b981','#38bdf8','#a78bfa','#f59e0b','#f43f5e','#2dd4bf','#60a5fa','#fb923c','#c084fc','#4ade80','#e879f9','#facc15','#34d399','#818cf8'];
 
 let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [] };
 let computedMonths = [];
 let activeYear = 'all';
+let activeScenario = 'realistic';
 let latestNetWorth = 0;
 let charts = {};
 
@@ -752,6 +786,12 @@ function updateGoalBar(){
   const pct = Math.max(0, Math.min(100, latestNetWorth / goal * 100));
   document.getElementById('goalPct').textContent = pct.toFixed(1) + '%';
   document.getElementById('goalBar').style.width = pct.toFixed(1) + '%';
+}
+function setScenario(sc, btn){
+  activeScenario = sc;
+  document.querySelectorAll('#scenarioBtns .seg-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNetWorthChart();
 }
 
 // ── Credentials & API ──
@@ -895,7 +935,7 @@ function renderAll(){
   document.getElementById('kpiNetworthSub').textContent = `snapshot as of ${asOf}`;
   updateGoalBar();
 
-  // Exact Y1 Reconciliation Logic
+  // Cash Reconciliation
   const totalCashLeftAll = sum(computedMonths.map(r=>r.cashLeft));
   const totalTaxWd = sum(db.taxWithdrawals.map(t=>Number(t.amount)||0));
   const liquidAccounts = db.accounts.filter(a=>a.type==='checking'||a.type==='cash');
@@ -907,7 +947,7 @@ function renderAll(){
     <div class="recon-line"><span>Cumulative Cash Left (TINC − TEXP)</span><span class="recon-num">${fmt(totalCashLeftAll)}</span></div>
     <div class="recon-line"><span>Plus Tax Withdrawals</span><span class="recon-num pos">+${fmt(totalTaxWd)}</span></div>
     <div class="recon-total ${Math.abs(discrepancy)<50?'ok':''}">
-      <span>Discrepancy (Y1)</span>
+      <span>Discrepancy</span>
       <span class="recon-num">${fmt(discrepancy)}</span>
     </div>
     <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted2);line-height:1.8;">
@@ -917,6 +957,7 @@ function renderAll(){
   `;
 
   renderLedger();
+  renderNetWorthChart();
   renderCharts(rows, asOf, balMap);
 }
 
@@ -935,8 +976,112 @@ function renderLedger(){
     <td class="neg">${fmt(r.spend)}</td>
     <td class="pos">${fmt(r.save)}</td>
     <td><span class="badge ${r.cashLeft>=0?'pos':'neg'}">${fmt(r.cashLeft)}</span></td>
-    <td style="color:var(--muted2);max-width:220px;overflow:hidden;text-overflow:ellipsis;">${esc(r.notes)}</td>
+    <td class="notes-cell">${esc(r.notes)}</td>
   </tr>`).join('');
+}
+
+// ── Dedicated Total Net Worth & $1M Roadmap Chart ──
+function renderNetWorthChart(){
+  destroyChart('nw');
+  const rates = { conservative: 0.05, realistic: 0.08, optimistic: 0.11 };
+  const annRate = rates[activeScenario] || 0.08;
+  const moRate = annRate / 12;
+  const avgSave = Math.max(0, avg(computedMonths.slice(-12).map(r=>r.save)));
+
+  const startNW = Math.max(0, latestNetWorth);
+  const MAX_NW = 1000000;
+  const now = new Date();
+  const labels = [];
+  const data = [];
+
+  let bal = startNW;
+  for(let m = 0; m <= 240; m++){
+    if(m % 6 === 0){
+      const d = new Date(now.getFullYear(), now.getMonth() + m, 1);
+      const mon = d.toLocaleString('en-US',{month:'short'});
+      labels.push(`${mon} '${String(d.getFullYear()).slice(2)}`);
+      data.push(Math.min(MAX_NW, Math.round(bal)));
+      if(bal >= MAX_NW) break;
+    }
+    bal = bal * (1 + moRate) + avgSave;
+  }
+
+  document.getElementById('nwMeta').textContent =
+    `$50K milestones · 6-month intervals · avg save ${fmt(avgSave)}/mo · ${(annRate*100).toFixed(0)}% annual return`;
+
+  // Custom plugin for subtle $50K milestone horizontal dashed lines
+  const milestonePlugin = {
+    id: 'milestoneLines',
+    beforeDatasetsDraw(chart){
+      const {ctx, chartArea:{left,right}, scales:{y}} = chart;
+      ctx.save();
+      for(let v = 50000; v <= MAX_NW; v += 50000){
+        const yPos = y.getPixelForValue(v);
+        if(yPos < chart.chartArea.top || yPos > chart.chartArea.bottom) continue;
+        const isMajor = v % 250000 === 0;
+        ctx.beginPath();
+        ctx.setLineDash(isMajor ? [6,4] : [2,4]);
+        ctx.strokeStyle = isMajor ? 'rgba(16,185,129,0.28)' : 'rgba(148,163,184,0.12)';
+        ctx.lineWidth = isMajor ? 1.2 : 1;
+        ctx.moveTo(left, yPos);
+        ctx.lineTo(right, yPos);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+
+  const ctx = document.getElementById('networthChart').getContext('2d');
+  const grad = ctx.createLinearGradient(0,0,0,300);
+  const colorMap = { conservative:'#f59e0b', realistic:'#10b981', optimistic:'#38bdf8' };
+  const lineCol = colorMap[activeScenario] || '#10b981';
+  grad.addColorStop(0, lineCol + '33');
+  grad.addColorStop(1, lineCol + '00');
+
+  charts.nw = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label:`Projected Net Worth (${activeScenario})`,
+        data,
+        borderColor:lineCol,
+        backgroundColor:grad,
+        fill:true,
+        borderWidth:2.4,
+        tension:0.35,
+        pointRadius:3,
+        pointHoverRadius:5,
+        pointBackgroundColor:lineCol
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(10,13,20,0.95)', borderColor:'rgba(148,163,184,0.2)', borderWidth:1,
+          titleColor:'#f1f5f9', bodyColor:'#cbd5e1', padding:10, cornerRadius:8,
+          callbacks:{label:c=>` Projected Net Worth: ${fmt(c.parsed.y)}`}
+        }
+      },
+      scales:{
+        x:{ticks:{color:'#64748b',font:{family:"'JetBrains Mono'",size:10}},grid:{display:false}},
+        y:{
+          min:0, max:MAX_NW,
+          ticks:{
+            stepSize:50000,
+            color:'#64748b',
+            font:{family:"'JetBrains Mono'",size:10},
+            callback:v=> v===0 ? '$0' : (v===1000000 ? '$1M' : '$'+(v/1000)+'k')
+          },
+          grid:{display:false}
+        }
+      }
+    },
+    plugins:[milestonePlugin]
+  });
 }
 
 function renderCharts(rows, asOf, balMap){
@@ -960,7 +1105,7 @@ function renderCharts(rows, asOf, balMap){
     }
   };
 
-  // Income vs Spend vs Saved with Gradient Fills
+  // Income vs Spend vs Saved
   destroyChart('inc');
   const incCtx = document.getElementById('incomeChart').getContext('2d');
   const gGreen = incCtx.createLinearGradient(0,0,0,260);
@@ -978,7 +1123,7 @@ function renderCharts(rows, asOf, balMap){
     options:baseOpts
   });
 
-  // Cumulative Invested by Account
+  // Full-Width Cumulative Invested by Account (tight Y-axis fit)
   destroyChart('acct');
   const invAccounts = db.accounts.filter(a=>a.type==='investment');
   charts.acct = new Chart(document.getElementById('accountChart').getContext('2d'), {
@@ -992,23 +1137,32 @@ function renderCharts(rows, asOf, balMap){
         borderWidth:1.8, pointRadius:0, pointHoverRadius:4, tension:0.3
       }))
     },
-    options:baseOpts
+    options:{
+      ...baseOpts,
+      scales:{
+        x:baseOpts.scales.x,
+        y:{...baseOpts.scales.y, grace:'4%'}
+      }
+    }
   });
 
-  // Portfolio Allocation Donut
+  // Portfolio Allocation Donut (ALL non-zero accounts shown)
   destroyChart('donut');
-  document.getElementById('donutMeta').textContent = `as of ${asOf}`;
-  const items = db.accounts.map(a=>({name:a.name,value:balMap[a.id]||0})).filter(x=>x.value>0).sort((a,b)=>b.value-a.value);
+  document.getElementById('donutMeta').textContent = `as of ${asOf} · all accounts`;
+  const items = db.accounts
+    .map(a=>({name:a.name, value:balMap[a.id]||0}))
+    .filter(x=>x.value>0)
+    .sort((a,b)=>b.value-a.value);
   const tot = sum(items.map(x=>x.value)) || 1;
   charts.donut = new Chart(document.getElementById('donutChart').getContext('2d'), {
     type:'doughnut',
     data:{
       labels:items.map(x=>x.name),
-      datasets:[{data:items.map(x=>x.value),backgroundColor:items.map((_,i)=>COLORS[i%COLORS.length]),borderColor:'#10141d',borderWidth:3,hoverOffset:6}]
+      datasets:[{data:items.map(x=>x.value),backgroundColor:items.map((_,i)=>COLORS[i%COLORS.length]),borderColor:'#10141d',borderWidth:2.5,hoverOffset:6}]
     },
-    options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${fmt(c.parsed)} (${(c.parsed/tot*100).toFixed(1)}%)`}}}}
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${fmt(c.parsed)} (${(c.parsed/tot*100).toFixed(1)}%)`}}}}
   });
-  document.getElementById('donutLegend').innerHTML = items.slice(0,7).map((x,i)=>`
+  document.getElementById('donutLegend').innerHTML = items.map((x,i)=>`
     <div class="legend-row">
       <div class="legend-left"><span class="legend-dot" style="background:${COLORS[i%COLORS.length]}"></span>${esc(x.name)}<span class="legend-pct">${(x.value/tot*100).toFixed(1)}%</span></div>
       <span class="legend-val" style="color:var(--text);">${fmt(x.value)}</span>
@@ -1022,8 +1176,8 @@ function renderDynamicForms(){
   document.getElementById('flowInputsContainer').innerHTML = invAccounts.map(a=>`
     <div class="flow-row">
       <div class="flow-name">${esc(a.name)}<span class="flow-tag">${esc(a.id)}</span></div>
-      <div class="field"><input type="number" step="0.01" class="flow-dep" data-id="${esc(a.id)}" placeholder="Deposit" value="0" oninput="updatePreview()" /></div>
-      <div class="field"><input type="number" step="0.01" class="flow-wd" data-id="${esc(a.id)}" placeholder="Withdrawal" value="0" /></div>
+      <div class="field"><input type="number" step="0.01" class="flow-dep" data-id="${esc(a.id)}" placeholder="Deposit (Credit)" value="0" oninput="updatePreview()" /></div>
+      <div class="field"><input type="number" step="0.01" class="flow-wd" data-id="${esc(a.id)}" placeholder="Withdrawal (Debit)" value="0" /></div>
     </div>
   `).join('');
 
@@ -1066,11 +1220,10 @@ function updatePreview(){
   const texp = parseFloat(document.getElementById('mTexp').value)||0;
   let depSum = 0;
   document.querySelectorAll('.flow-dep').forEach(el => depSum += parseFloat(el.value)||0);
-  const tinc = inc1 + inc2, spend = texp - depSum, save = tinc - spend, cash = tinc - texp;
+  const tinc = inc1 + inc2, spend = texp - depSum, save = tinc - spend;
   document.getElementById('prevTinc').textContent = fmt(tinc);
   document.getElementById('prevSpend').textContent = fmt(spend);
   document.getElementById('prevSave').textContent = fmt(save);
-  document.getElementById('prevCash').textContent = fmt(cash);
 }
 
 // ── Save Actions ──
