@@ -1562,7 +1562,6 @@ function prefillMonth(){
   document.getElementById('mTexp').value = ex ? ex.texp : 0;
   document.getElementById('mRent').value = ex ? ex.rent : 0;
  document.getElementById('mCar').value      = ex ? ex.car_loan : 0;
-  document.getElementById('mNetworth').value = ex ? (parseSheetNum(ex.networth) || 0) : 0;
   document.getElementById('mNotes').value    = ex ? (ex.notes||'') : '';
 
   document.querySelectorAll('.flow-dep').forEach(el=>{
@@ -1602,7 +1601,6 @@ async function saveMonth(){
       inc1:document.getElementById('mInc1').value, inc2:document.getElementById('mInc2').value,
       texp:document.getElementById('mTexp').value, rent:document.getElementById('mRent').value,
       car_loan:document.getElementById('mCar').value,
-      networth:document.getElementById('mNetworth').value,
       notes:document.getElementById('mNotes').value, flows
     });
     toast(`Month saved (${res.mode})`, 'ok');
