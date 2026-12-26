@@ -704,9 +704,15 @@
           <div class="table-controls">
             <span class="card-meta" id="donutMeta">latest snapshot · all accounts</span>
             <label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
-              USD→INR
-              <input type="number" step="0.1" id="fxRate" value="84.5" oninput="renderAll()"
-                style="width:64px;background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:3px 6px;font-family:var(--mono);font-size:11px;" />
+             <label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+  USD→INR
+  <input type="number" step="0.1" id="fxRate" value="84.5" oninput="renderAll();renderDynamicForms();"
+    style="width:64px;background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:3px 6px;font-family:var(--mono);font-size:11px;" />
+</label>
+<label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+  24K Gold ($/g)
+  <input type="number" step="0.1" id="goldPriceG" value="105" oninput="renderAll();renderDynamicForms();"
+    style="width:64px;background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:3px 6px;font-family:var(--mono);font-size:11px;" />
             </label>
           </div>
         </div>
@@ -795,7 +801,6 @@
           <div class="field"><label>TEXP (Total Outflows)</label><input type="number" step="0.01" id="mTexp" value="0" oninput="updatePreview()" /></div>
           <div class="field"><label>Rent</label><input type="number" step="0.01" id="mRent" value="0" /></div>
          <div class="field"><label>Car EMI</label><input type="number" step="0.01" id="mCar" value="0" /></div>
-          <div class="field"><label>Net Worth ($)</label><input type="number" step="0.01" id="mNetworth" value="0" /></div>
           <div class="field"><label>Notes</label><input type="text" id="mNotes" placeholder="bonus, reimbursements…" /></div>
         </div>
 
@@ -1133,23 +1138,31 @@ async function loadData(){
 
 // ── Derived Math ──
 function getLatestBalancesMap(){
-  const map = {};
-  if(!db.balances.length) return { asOf:'—', map };
-  const dates = [...new Set(db.balances.map(b=>String(b.as_of)))].sort();
-  const latest = dates[dates.length-1];
-  db.balances.filter(b=>String(b.as_of)===latest).forEach(b=>{
-    map[b.account_id] = Number(b.current_value) || 0;
-  });
-  return { asOf: latest, map };
-}
+ const GOLD_GRAMS = 5;
+const GOLD_INITIAL_USD = 661;
 
-function getBalancesByMonthKey(){
-  const byKey = {};
-  db.balances.forEach(b=>{
-    const key = String(b.as_of);
-    byKey[key] = (byKey[key]||0) + (Number(b.current_value)||0);
-  });
-  return byKey;
+function getAccountValuation(a, balMap, lastSnap) {
+  const fx = parseFloat(document.getElementById('fxRate')?.value) || 84.5;
+  const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || 105;
+  const raw = Number(balMap[a.id]) || 0;
+
+  if (a.id === 'ind_sbi') {
+    // Saved in INR in the Balances tab -> convert to USD
+    const currentUSD = raw / fx;
+    return { initial: currentUSD, current: currentUSD, rawINR: raw };
+  }
+  if (a.id === 'gold') {
+    // 5g of 24K gold at current NJ market rate ($/g); initial stays $661
+    const currentUSD = GOLD_GRAMS * goldPerG;
+    return { initial: GOLD_INITIAL_USD, current: currentUSD };
+  }
+  if (a.id === 'car') {
+    // raw = principal/current value from sheet (with 1%/yr depreciation if using raw formula)
+    const initial = Number(lastSnap[a.id]) || raw;
+    return { initial, current: raw };
+  }
+  const initial = a.type === 'investment' ? (Number(lastSnap[a.id]) || 0) : raw;
+  return { initial, current: raw };
 }
 
 function computeDerived(){
@@ -1244,7 +1257,10 @@ function renderAll(){
   const { asOf, map: balMap } = getLatestBalancesMap();
   const lastM = computedMonths[computedMonths.length - 1];
   const prevM = computedMonths[computedMonths.length - 2];
-  latestNetWorth = (lastM && lastM.estNetWorth > 0) ? lastM.estNetWorth : sum(Object.values(balMap));
+  const lastSnap = computedMonths.length ? computedMonths[computedMonths.length - 1].cumSnap : {};
+latestNetWorth = sum(
+  db.accounts.map(a => getAccountValuation(a, balMap, lastSnap).current)
+);
 
   document.getElementById('kpiTotalNW').textContent = fmt(latestNetWorth);
   if(lastM && prevM){
@@ -1462,12 +1478,23 @@ function renderCharts(rows, asOf, balMap){
   const fx = parseFloat(document.getElementById('fxRate').value) || 84.5;
   const lastSnap = computedMonths.length ? computedMonths[computedMonths.length-1].cumSnap : {};
 
-  const items = db.accounts.map((a,i)=>{
-    const current = balMap[a.id] || 0;
-    const initial = a.type==='investment' ? (lastSnap[a.id] || 0) : current;
-    const pctChange = (a.type==='investment' && initial > 0) ? ((current - initial) / initial) * 100 : null;
-    return { name:a.name, initial, current, currentINR: current * fx, pctChange, color:COLORS[i%COLORS.length] };
-  }).filter(x=>x.current>0 || x.initial>0).sort((a,b)=>b.current-a.current);
+ const fx = parseFloat(document.getElementById('fxRate').value) || 84.5;
+const lastSnap = computedMonths.length ? computedMonths[computedMonths.length - 1].cumSnap : {};
+
+const items = db.accounts.map((a, i) => {
+  const { initial, current } = getAccountValuation(a, balMap, lastSnap);
+  const pctChange = initial > 0 ? ((current - initial) / initial) * 100 : null;
+  return {
+    name: a.name,
+    initial,
+    current,
+    currentINR: current * fx,
+    pctChange,
+    color: COLORS[i % COLORS.length]
+  };
+})
+.filter(x => x.current > 0 || x.initial > 0) // hide $0 accounts automatically
+.sort((a, b) => b.current - a.current);
 
   const tot = sum(items.map(x=>x.current)) || 1;
   charts.donut = new Chart(document.getElementById('donutChart').getContext('2d'), {
@@ -1491,14 +1518,29 @@ function renderCharts(rows, asOf, balMap){
 
 // ── Dynamic Forms ──
 function renderDynamicForms(){
-  const invAccounts = db.accounts.filter(a=>a.type==='investment');
-  document.getElementById('flowInputsContainer').innerHTML = invAccounts.map(a=>`
-    <div class="flow-row">
-      <div class="flow-name">${esc(a.name)}<span class="flow-tag">${esc(a.id)}</span></div>
-      <div class="field"><input type="number" step="0.01" class="flow-dep" data-id="${esc(a.id)}" placeholder="Deposit" value="0" oninput="updatePreview()" /></div>
-      <div class="field"><input type="number" step="0.01" class="flow-wd" data-id="${esc(a.id)}" placeholder="Withdrawal" value="0" /></div>
+  const { map: balMap } = getLatestBalancesMap();
+const fx = parseFloat(document.getElementById('fxRate')?.value) || 84.5;
+const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || 105;
+
+document.getElementById('balanceInputsContainer').innerHTML = db.accounts.map(a => {
+  let labelExtra = a.type;
+  let val = balMap[a.id] || 0;
+  let note = '';
+  if (a.id === 'ind_sbi') {
+    labelExtra = 'INR input';
+    note = `<div style="font-size:10px;color:var(--blue);font-family:var(--mono);margin-top:2px;">≈ ${fmt(val / fx)} USD</div>`;
+  } else if (a.id === 'gold') {
+    labelExtra = '5g · auto';
+    val = GOLD_GRAMS * goldPerG;
+    note = `<div style="font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:2px;">Initial: $661</div>`;
+  }
+  return `
+    <div class="flow-row" style="grid-template-columns:1.5fr 1fr;">
+      <div class="flow-name">${esc(a.name)}<span class="flow-tag">${labelExtra}</span>${note}</div>
+      <div class="field"><input type="number" step="0.01" class="bal-input" data-id="${esc(a.id)}" value="${val}" ${a.id === 'gold' ? 'readonly' : ''} /></div>
     </div>
-  `).join('');
+  `;
+}).join('');
 
   const { map: balMap } = getLatestBalancesMap();
   document.getElementById('balanceInputsContainer').innerHTML = db.accounts.map(a=>`
