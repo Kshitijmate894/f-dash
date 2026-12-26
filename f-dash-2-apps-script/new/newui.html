@@ -1477,10 +1477,7 @@ function renderCharts(rows, asOf, balMap){
   document.getElementById('donutMeta').textContent = `as of ${asOf} · all accounts`;
   const fx = parseFloat(document.getElementById('fxRate').value) || 84.5;
   const lastSnap = computedMonths.length ? computedMonths[computedMonths.length-1].cumSnap : {};
-
- const fx = parseFloat(document.getElementById('fxRate').value) || 84.5;
-const lastSnap = computedMonths.length ? computedMonths[computedMonths.length - 1].cumSnap : {};
-
+ 
 const items = db.accounts.map((a, i) => {
   const { initial, current } = getAccountValuation(a, balMap, lastSnap);
   const pctChange = initial > 0 ? ((current - initial) / initial) * 100 : null;
