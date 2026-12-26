@@ -32,7 +32,7 @@
     --sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
     --mono:'JetBrains Mono',monospace;
     --radius:14px;
-    --sidebar-w:240px;
+    --sidebar-w:120px;
   }
 
   html,body{height:100%;}
@@ -59,7 +59,7 @@
     background:rgba(10,13,20,0.88);
     backdrop-filter:blur(20px);
     border-right:1px solid var(--border);
-    padding:22px 16px;
+    padding:18px 8px;
     display:flex;
     flex-direction:column;
     position:sticky;
@@ -68,71 +68,79 @@
     z-index:50;
   }
   .brand{
-    display:flex;align-items:center;gap:10px;
-    padding:4px 10px 24px;
-    font-weight:700;font-size:16px;letter-spacing:-0.03em;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    padding:4px 4px 20px;
+    font-weight:700;font-size:13px;letter-spacing:-0.03em;
   }
   .brand-mark{
     width:28px;height:28px;border-radius:8px;
     background:linear-gradient(135deg,#10b981,#38bdf8);
     display:grid;place-items:center;
-    font-family:var(--mono);font-size:13px;font-weight:700;color:#080a0f;
+    font-family:var(--mono);font-size:12px;font-weight:700;color:#080a0f;
     box-shadow:0 0 20px rgba(16,185,129,0.3);
   }
   .nav-group{display:flex;flex-direction:column;gap:4px;flex:1;}
   .nav-label{
-    font-size:10px;font-weight:600;text-transform:uppercase;
-    letter-spacing:0.1em;color:var(--muted2);padding:8px 12px 6px;
+    font-size:9px;font-weight:600;text-transform:uppercase;
+    letter-spacing:0.08em;color:var(--muted2);padding:6px 4px;text-align:center;
   }
   .nav-item{
-    display:flex;align-items:center;gap:10px;
-    padding:10px 12px;border-radius:10px;border:1px solid transparent;
-    background:none;color:var(--muted);font-family:var(--sans);font-size:13px;font-weight:500;
-    cursor:pointer;transition:all 0.16s ease;text-align:left;width:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:10px 4px;border-radius:10px;border:1px solid transparent;
+    background:none;color:var(--muted);font-family:var(--sans);font-size:11px;font-weight:500;
+    cursor:pointer;transition:all 0.16s ease;text-align:center;width:100%;line-height:1.2;
   }
   .nav-item:hover{color:var(--text);background:rgba(255,255,255,0.04);}
   .nav-item.active{
     color:var(--text);
-    background:linear-gradient(90deg,rgba(56,189,248,0.14),rgba(56,189,248,0.04));
+    background:linear-gradient(180deg,rgba(56,189,248,0.14),rgba(56,189,248,0.04));
     border-color:rgba(56,189,248,0.25);
   }
-  .nav-icon{width:16px;height:16px;opacity:0.85;flex-shrink:0;}
+  .nav-icon{width:17px;height:17px;opacity:0.85;flex-shrink:0;}
 
   .sidebar-footer{
     border-top:1px solid var(--border);
-    padding-top:14px;
-    display:flex;flex-direction:column;gap:8px;
+    padding-top:12px;
+    display:flex;flex-direction:column;gap:6px;
   }
   .status-pill{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:8px 12px;border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:6px 4px;border-radius:8px;
     background:var(--card);border:1px solid var(--border);
-    font-family:var(--mono);font-size:11px;color:var(--muted);
+    font-family:var(--mono);font-size:9px;color:var(--muted);
   }
-  .status-pill-left{display:flex;align-items:center;gap:7px;}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--muted2);}
+  .status-pill-left{display:flex;align-items:center;gap:5px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--muted2);}
   .dot.live{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2.2s infinite;}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.45}}
-  .side-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .side-actions{display:flex;flex-direction:column;gap:5px;}
   .icon-btn{
-    display:flex;align-items:center;justify-content:center;gap:6px;
-    padding:7px 8px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    padding:6px 4px;border-radius:7px;
     background:var(--card);border:1px solid var(--border);
-    color:var(--muted);font-family:var(--mono);font-size:11px;
+    color:var(--muted);font-family:var(--mono);font-size:10px;
     cursor:pointer;transition:all 0.15s;
   }
   .icon-btn:hover{color:var(--text);border-color:var(--border-strong);background:var(--card-hover);}
   .icon-btn.active{color:var(--amber);border-color:rgba(245,158,11,0.4);background:var(--amber-soft);}
 
   /* ── Main Content ── */
-  .main{flex:1;min-width:0;padding:28px 34px 60px;max-width:1320px;margin:0 auto;width:100%;}
+  .main{flex:1;min-width:0;padding:28px 34px 60px;max-width:1360px;margin:0 auto;width:100%;}
   .topbar{
     display:flex;align-items:center;justify-content:space-between;
-    margin-bottom:24px;flex-wrap:wrap;gap:12px;
+    margin-bottom:20px;flex-wrap:wrap;gap:12px;
   }
   .page-title{font-size:22px;font-weight:700;letter-spacing:-0.03em;}
   .page-sub{font-size:12px;color:var(--muted2);font-family:var(--mono);margin-top:2px;}
-  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+  .filter-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin:18px 0 14px;flex-wrap:wrap;gap:10px;
+  }
+  .filter-label{
+    font-family:var(--mono);font-size:11px;font-weight:600;
+    text-transform:uppercase;letter-spacing:0.08em;color:var(--muted2);
+  }
 
   /* ── Segmented Controls ── */
   .segmented{
@@ -174,7 +182,6 @@
     border:1px solid var(--border);
     border-radius:14px;
     padding:22px 24px;
-    margin-bottom:16px;
   }
   .goal-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
   .goal-title{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:0.06em;color:var(--text);}
@@ -466,7 +473,7 @@
     }
     .brand,.nav-label,.sidebar-footer{display:none;}
     .nav-group{flex-direction:row;justify-content:space-around;}
-    .nav-item{justify-content:center;padding:8px 10px;font-size:12px;}
+    .nav-item{flex-direction:row;justify-content:center;padding:8px 10px;font-size:12px;}
     .main{padding:18px 14px 86px;}
   }
 </style>
@@ -488,7 +495,7 @@
 </div>
 
 <div class="app-shell">
-  <!-- Persistent Sidebar -->
+  <!-- Compact Left Sidebar (120px) -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark">f$</div>
@@ -507,14 +514,14 @@
       </button>
       <button class="nav-item" data-tab="balances" onclick="switchTab('balances',this)">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-        Balances & Recon
+        Balances
       </button>
     </div>
 
     <div class="sidebar-footer">
       <div class="status-pill">
-        <div class="status-pill-left"><span class="dot" id="liveDot"></span><span id="statusText">OFFLINE</span></div>
-        <span id="syncTime" style="color:var(--muted2);font-size:10px;">—</span>
+        <div class="status-pill-left"><span class="dot" id="liveDot"></span><span id="statusText">OFF</span></div>
+        <span id="syncTime" style="color:var(--muted2);font-size:9px;">—</span>
       </div>
       <div class="side-actions">
         <button class="icon-btn" id="privacyBtn" onclick="togglePrivacy()">&#128065; Hide</button>
@@ -559,9 +566,6 @@
         <div>
           <div class="page-title">Financial Overview</div>
           <div class="page-sub" id="overviewMeta">Connect to Google Sheets to load live figures</div>
-        </div>
-        <div class="topbar-right">
-          <div class="segmented" id="yearBtns"></div>
         </div>
       </div>
 
@@ -627,6 +631,12 @@
             <div class="sc-desc" id="scDesc-ambitious">—</div>
           </div>
         </div>
+      </div>
+
+      <!-- Year Filter (applies to KPIs, Charts & Ledger below) -->
+      <div class="filter-bar">
+        <span class="filter-label">Filter KPIs, Charts & Ledger by Year</span>
+        <div class="segmented" id="yearBtns"></div>
       </div>
 
       <!-- 4-Column KPI Strip -->
@@ -736,8 +746,8 @@
           <div class="card-title" style="margin-bottom:10px;">Investment Account Flows</div>
           <div class="flow-header-row">
             <div>Account</div>
-            <div>Deposit (Credit)</div>
-            <div>Withdrawal (Debit)</div>
+            <div>Deposit</div>
+            <div>Withdrawal</div>
           </div>
           <div id="flowInputsContainer"><span class="card-meta" style="display:block;padding-top:10px;">Sync backend to load accounts…</span></div>
         </div>
@@ -900,6 +910,40 @@ function monthsToTarget(pv, target, annRate, pmt){
 function fmtTargetShort(v){
   return v >= 1000000 ? '$' + (v/1000000) + 'M' : '$' + (v/1000) + 'k';
 }
+function findAchievedDate(amt){
+  // Build timeline from Balances snapshots first (if multiple), otherwise cumulative invested
+  if(db.balances.length){
+    const dates = [...new Set(db.balances.map(b => String(b.as_of)))].sort();
+    if(dates.length > 1){
+      for(const dt of dates){
+        const total = sum(db.balances.filter(b => String(b.as_of) === dt).map(b => Number(b.current_value) || 0));
+        if(total >= amt){
+          const parts = dt.split('-');
+          if(parts.length >= 2){
+            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+            return d.toLocaleString('en-US', { month:'short', year:'numeric' });
+          }
+          return dt;
+        }
+      }
+    }
+  }
+  // Fallback: cumulative invested across computedMonths
+  for(const m of computedMonths){
+    const totInv = sum(Object.values(m.cumSnap));
+    if(totInv >= amt){
+      return `${m.month.slice(0,3)} ${m.year}`;
+    }
+  }
+  // Default to latest balance snapshot date
+  const { asOf } = getLatestBalancesMap();
+  if(asOf && asOf.includes('-')){
+    const parts = asOf.split('-');
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+    return d.toLocaleString('en-US', { month:'short', year:'numeric' });
+  }
+  return asOf || 'today';
+}
 function setGoalTarget(val, btn){
   goalTarget = val;
   document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
@@ -955,7 +999,8 @@ function handleGoalHover(e){
   const el = document.getElementById('hoverReadout');
 
   if(hoverAmt <= nw){
-    el.innerHTML = `${fmt(hoverAmt)} <span class="ach">✓ achieved</span>`;
+    const dt = findAchievedDate(hoverAmt);
+    el.innerHTML = `${fmt(hoverAmt)} <span class="ach">✓ achieved (${dt})</span>`;
   } else {
     const cfg = SCENARIOS[selectedScenario];
     const extra = Number(document.getElementById('extraSaveSlider').value) || 0;
@@ -968,8 +1013,9 @@ function handleGoalHover(e){
 }
 function resetGoalHover(){
   const nw = Math.max(0, latestNetWorth);
+  const dt = findAchievedDate(nw);
   document.getElementById('hoverReadout').innerHTML =
-    `${fmt(nw)} <span class="ach">✓ achieved</span>`;
+    `${fmt(nw)} <span class="ach">✓ achieved (${dt})</span>`;
 }
 
 // ── Credentials & API ──
@@ -1247,8 +1293,8 @@ function renderDynamicForms(){
   document.getElementById('flowInputsContainer').innerHTML = invAccounts.map(a=>`
     <div class="flow-row">
       <div class="flow-name">${esc(a.name)}<span class="flow-tag">${esc(a.id)}</span></div>
-      <div class="field"><input type="number" step="0.01" class="flow-dep" data-id="${esc(a.id)}" placeholder="Deposit (Credit)" value="0" oninput="updatePreview()" /></div>
-      <div class="field"><input type="number" step="0.01" class="flow-wd" data-id="${esc(a.id)}" placeholder="Withdrawal (Debit)" value="0" /></div>
+      <div class="field"><input type="number" step="0.01" class="flow-dep" data-id="${esc(a.id)}" placeholder="Deposit" value="0" oninput="updatePreview()" /></div>
+      <div class="field"><input type="number" step="0.01" class="flow-wd" data-id="${esc(a.id)}" placeholder="Withdrawal" value="0" /></div>
     </div>
   `).join('');
 
