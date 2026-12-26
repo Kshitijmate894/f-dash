@@ -794,7 +794,8 @@
           <div class="field"><label>INC2 (Other Income)</label><input type="number" step="0.01" id="mInc2" value="0" oninput="updatePreview()" /></div>
           <div class="field"><label>TEXP (Total Outflows)</label><input type="number" step="0.01" id="mTexp" value="0" oninput="updatePreview()" /></div>
           <div class="field"><label>Rent</label><input type="number" step="0.01" id="mRent" value="0" /></div>
-          <div class="field"><label>Car EMI</label><input type="number" step="0.01" id="mCar" value="0" /></div>
+         <div class="field"><label>Car EMI</label><input type="number" step="0.01" id="mCar" value="0" /></div>
+          <div class="field"><label>Net Worth ($)</label><input type="number" step="0.01" id="mNetworth" value="0" /></div>
           <div class="field"><label>Notes</label><input type="text" id="mNotes" placeholder="bonus, reimbursements…" /></div>
         </div>
 
@@ -1518,8 +1519,9 @@ function prefillMonth(){
   document.getElementById('mInc2').value = ex ? ex.inc2 : 0;
   document.getElementById('mTexp').value = ex ? ex.texp : 0;
   document.getElementById('mRent').value = ex ? ex.rent : 0;
-  document.getElementById('mCar').value  = ex ? ex.car_loan : 0;
-  document.getElementById('mNotes').value= ex ? (ex.notes||'') : '';
+ document.getElementById('mCar').value      = ex ? ex.car_loan : 0;
+  document.getElementById('mNetworth').value = ex ? (parseSheetNum(ex.networth) || 0) : 0;
+  document.getElementById('mNotes').value    = ex ? (ex.notes||'') : '';
 
   document.querySelectorAll('.flow-dep').forEach(el=>{
     const f = db.accountFlows.find(x=>String(x.year)===y && String(x.month)===m && x.account_id===el.dataset.id);
@@ -1553,11 +1555,13 @@ async function saveMonth(){
       const wdEl = document.querySelector(`.flow-wd[data-id="${id}"]`);
       flows.push({ account_id:id, deposit:parseFloat(el.value)||0, withdrawal:parseFloat(wdEl.value)||0 });
     });
-    const res = await apiPost('upsertMonth', {
+   const res = await apiPost('upsertMonth', {
       year:document.getElementById('mYear').value, month:document.getElementById('mMonth').value,
       inc1:document.getElementById('mInc1').value, inc2:document.getElementById('mInc2').value,
       texp:document.getElementById('mTexp').value, rent:document.getElementById('mRent').value,
-      car_loan:document.getElementById('mCar').value, notes:document.getElementById('mNotes').value, flows
+      car_loan:document.getElementById('mCar').value,
+      networth:document.getElementById('mNetworth').value,
+      notes:document.getElementById('mNotes').value, flows
     });
     toast(`Month saved (${res.mode})`, 'ok');
     await loadData();
