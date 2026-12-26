@@ -125,7 +125,7 @@
   .icon-btn.active{color:var(--amber);border-color:rgba(245,158,11,0.4);background:var(--amber-soft);}
 
   /* ── Main Content ── */
-  .main{flex:1;min-width:0;padding:26px 32px 60px;max-width:1420px;margin:0 auto;width:100%;}
+  .main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1440px;margin:0 auto;width:100%;}
   .topbar{
     display:flex;align-items:center;justify-content:space-between;
     margin-bottom:18px;flex-wrap:wrap;gap:12px;
@@ -265,27 +265,27 @@
   .sc-away{font-family:var(--mono);font-size:11px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;}
   .sc-desc{font-family:var(--mono);font-size:11px;color:var(--muted2);line-height:1.6;}
 
-  /* ── 5-Column KPI Strip ── */
-  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px;}
+  /* ── 6-Column KPI Strip ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:16px;}
   .kpi-card{
     background:var(--surface);border:1px solid var(--border);
-    border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;justify-content:space-between;
+    border-radius:14px;padding:14px 14px;display:flex;flex-direction:column;justify-content:space-between;
     transition:transform 0.16s ease,border-color 0.16s ease;
   }
   .kpi-card:hover{transform:translateY(-2px);border-color:var(--border-strong);}
-  .kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-  .kpi-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+  .kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:4px;}
+  .kpi-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
   .kpi-pill{
     font-family:var(--mono);font-size:9px;font-weight:600;
-    padding:2px 6px;border-radius:99px;
+    padding:2px 6px;border-radius:99px;flex-shrink:0;
   }
   .kpi-pill.green{background:var(--green-soft);color:var(--green);}
   .kpi-pill.red{background:var(--red-soft);color:var(--red);}
   .kpi-pill.purple{background:var(--purple-soft);color:var(--purple);}
   .kpi-pill.amber{background:var(--amber-soft);color:var(--amber);}
   .kpi-pill.blue{background:var(--blue-soft);color:var(--blue);}
-  .kpi-value{font-family:var(--mono);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;}
-  .kpi-sub{font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:3px;}
+  .kpi-value{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .kpi-sub{font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:4px;line-height:1.35;}
 
   /* ── Charts Layout ── */
   .charts-two{display:grid;grid-template-columns:1.2fr 0.8fr;gap:16px;margin-top:16px;}
@@ -447,7 +447,7 @@
   .tab-view{display:none;}
   .tab-view.active{display:block;animation:fadeIn 0.25s ease;}
 
-  @media(max-width:1100px){
+  @media(max-width:1280px){
     .kpi-grid{grid-template-columns:repeat(3,1fr);}
   }
   @media(max-width:980px){
@@ -627,32 +627,37 @@
         <div class="segmented" id="yearBtns"></div>
       </div>
 
-      <!-- 5-Column KPI Strip -->
+      <!-- 6-Column KPI Strip -->
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Avg Income</span><span class="kpi-pill green">IN</span></div>
-          <div class="kpi-value pos" id="kpiIncome">—</div>
-          <div class="kpi-sub" id="kpiIncomeSub">—</div>
+          <div class="kpi-top"><span class="kpi-label">Income</span><span class="kpi-pill green">IN</span></div>
+          <div class="kpi-value pos" id="kpiIncomeTotal">—</div>
+          <div class="kpi-sub" id="kpiIncomeAvg">avg —/mo</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Spend Rate</span><span class="kpi-pill red">OUT</span></div>
-          <div class="kpi-value neg" id="kpiSpendRate">—</div>
-          <div class="kpi-sub" id="kpiSpendSub">—</div>
+          <div class="kpi-top"><span class="kpi-label">Spend</span><span class="kpi-pill red">OUT</span></div>
+          <div class="kpi-value neg" id="kpiSpendTotal">—</div>
+          <div class="kpi-sub" id="kpiSpendAvg">avg —/mo · —%</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Savings Rate</span><span class="kpi-pill purple">SAVE</span></div>
-          <div class="kpi-value" style="color:var(--purple);" id="kpiSaveRate">—</div>
-          <div class="kpi-sub" id="kpiSaveSub">—</div>
+          <div class="kpi-top"><span class="kpi-label">Saved</span><span class="kpi-pill purple">SAVE</span></div>
+          <div class="kpi-value" style="color:var(--purple);" id="kpiSaveTotal">—</div>
+          <div class="kpi-sub" id="kpiSaveAvg">avg —/mo · —%</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Cash Discrepancy</span><span class="kpi-pill amber">RECON</span></div>
+          <div class="kpi-top"><span class="kpi-label">Discrepancy</span><span class="kpi-pill amber">RECON</span></div>
           <div class="kpi-value" style="color:var(--amber);" id="kpiDisc">—</div>
           <div class="kpi-sub">TINC−TEXP + tax wd</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Avg MoM Growth</span><span class="kpi-pill blue">MOM</span></div>
+          <div class="kpi-top"><span class="kpi-label">Avg MoM</span><span class="kpi-pill blue">MOM</span></div>
           <div class="kpi-value blu" id="kpiMom">—</div>
-          <div class="kpi-sub" id="kpiMomSub">net worth change/mo</div>
+          <div class="kpi-sub" id="kpiMomSub">0 months tracked</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Total Net Worth</span><span class="kpi-pill green">NW</span></div>
+          <div class="kpi-value pos" id="kpiTotalNW">—</div>
+          <div class="kpi-sub" id="kpiTotalNWSub">vs last mo: —</div>
         </div>
       </div>
 
@@ -660,7 +665,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">Net Worth Over Time</span>
-          <span class="card-meta">historical net worth trajectory</span>
+          <span class="card-meta">from Monthly tab (networth column)</span>
         </div>
         <div class="canvas-wrap" style="height:260px;"><canvas id="nwOverTimeChart"></canvas></div>
       </div>
@@ -692,7 +697,7 @@
         <div class="canvas-wrap" style="height:290px;"><canvas id="accountChart"></canvas></div>
       </div>
 
-      <!-- Portfolio Allocation: Pie Chart + Initial / Current ($) / Current (INR) / % Change Table -->
+      <!-- Portfolio Allocation: Pie Chart + Table -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Portfolio Allocation</span>
@@ -903,6 +908,14 @@ const avg = arr => arr.length ? sum(arr)/arr.length : 0;
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const destroyChart = id => { if(charts[id]){ charts[id].destroy(); delete charts[id]; } };
 
+function parseSheetNum(v){
+  if(v == null || v === '') return null;
+  if(typeof v === 'number') return isFinite(v) ? v : null;
+  const cleaned = String(v).replace(/[$,%\s,]/g, '');
+  const n = Number(cleaned);
+  return isFinite(n) ? n : null;
+}
+
 function toast(msg, type=''){
   const el = document.createElement('div');
   el.className = 'toast ' + type;
@@ -962,32 +975,14 @@ function fmtTargetShort(v){
   return v >= 1000000 ? '$' + (v/1000000) + 'M' : '$' + (v/1000) + 'k';
 }
 function findAchievedDate(amt){
-  if(db.balances.length){
-    const dates = [...new Set(db.balances.map(b => String(b.as_of)))].sort();
-    if(dates.length > 1){
-      for(const dt of dates){
-        const total = sum(db.balances.filter(b => String(b.as_of) === dt).map(b => Number(b.current_value) || 0));
-        if(total >= amt){
-          const parts = dt.split('-');
-          if(parts.length >= 2){
-            const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
-            return d.toLocaleString('en-US', { month:'short', year:'numeric' });
-          }
-          return dt;
-        }
-      }
+  // Use actual monthly networth series from the Monthly tab
+  for(const m of computedMonths){
+    if(m.estNetWorth >= amt){
+      return `${m.month.slice(0,3)} ${m.year} (${fmt(m.estNetWorth)})`;
     }
   }
-  for(const m of computedMonths){
-    if(m.estNetWorth >= amt) return `${m.month.slice(0,3)} ${m.year}`;
-  }
-  const { asOf } = getLatestBalancesMap();
-  if(asOf && asOf.includes('-')){
-    const parts = asOf.split('-');
-    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
-    return d.toLocaleString('en-US', { month:'short', year:'numeric' });
-  }
-  return asOf || 'today';
+  const last = computedMonths[computedMonths.length - 1];
+  return last ? `${last.month.slice(0,3)} ${last.year}` : 'today';
 }
 function setGoalTarget(val, btn){
   goalTarget = val;
@@ -1045,7 +1040,7 @@ function handleGoalHover(e){
 
   if(hoverAmt <= nw){
     const dt = findAchievedDate(hoverAmt);
-    el.innerHTML = `${fmt(hoverAmt)} <span class="ach">✓ achieved (${dt})</span>`;
+    el.innerHTML = `${fmt(hoverAmt)} <span class="ach">✓ ${dt}</span>`;
   } else {
     const cfg = SCENARIOS[selectedScenario];
     const extra = Number(document.getElementById('extraSaveSlider').value) || 0;
@@ -1058,9 +1053,10 @@ function handleGoalHover(e){
 }
 function resetGoalHover(){
   const nw = Math.max(0, latestNetWorth);
-  const dt = findAchievedDate(nw);
+  const last = computedMonths[computedMonths.length - 1];
+  const label = last ? `${last.month.slice(0,3)} ${last.year}` : 'latest';
   document.getElementById('hoverReadout').innerHTML =
-    `${fmt(nw)} <span class="ach">✓ achieved (${dt})</span>`;
+    `${fmt(nw)} <span class="ach">✓ achieved (${label})</span>`;
 }
 
 // ── Credentials & API ──
@@ -1149,7 +1145,7 @@ function getLatestBalancesMap(){
 function getBalancesByMonthKey(){
   const byKey = {};
   db.balances.forEach(b=>{
-    const key = String(b.as_of); // e.g., 2026-12
+    const key = String(b.as_of);
     byKey[key] = (byKey[key]||0) + (Number(b.current_value)||0);
   });
   return byKey;
@@ -1185,9 +1181,18 @@ function computeDerived(){
     const save = tinc - spend;
     const cashLeft = tinc - texp;
 
+    // 1. Prefer networth column directly from Monthly tab (col Z from Monthly Reporting)
+    const sheetNW = parseSheetNum(m.networth);
     const totalCumInv = sum(Object.values(cumInvested));
-    const estNetWorth = balByKey[key] != null ? balByKey[key] : totalCumInv;
-    const momPct = prevNW > 0 ? ((estNetWorth - prevNW) / prevNW) * 100 : null;
+    const estNetWorth = sheetNW != null ? sheetNW : (balByKey[key] != null ? balByKey[key] : totalCumInv);
+
+    // 2. Prefer mom_pct column directly from Monthly tab (col AA from Monthly Reporting)
+    let sheetMom = parseSheetNum(m.mom_pct);
+    if(sheetMom != null){
+      // Handle Google Sheets decimal format (0.065 -> 6.5%) vs already-percent strings ("6.5%")
+      if(typeof m.mom_pct === 'number' && Math.abs(sheetMom) <= 2) sheetMom = sheetMom * 100;
+    }
+    const momPct = sheetMom != null ? sheetMom : (prevNW > 0 ? ((estNetWorth - prevNW) / prevNW) * 100 : null);
     prevNW = estNetWorth;
 
     return {
@@ -1215,24 +1220,45 @@ function renderAll(){
   const totalInc = sum(rows.map(r=>r.tinc));
   const totalSpend = sum(rows.map(r=>r.spend));
   const totalSave = sum(rows.map(r=>r.save));
+  const spendRate = totalInc > 0 ? (totalSpend / totalInc * 100).toFixed(1) + '%' : '—';
+  const saveRate  = totalInc > 0 ? (totalSave  / totalInc * 100).toFixed(1) + '%' : '—';
 
-  document.getElementById('kpiIncome').textContent = fmt(avg(rows.map(r=>r.tinc)));
-  document.getElementById('kpiIncomeSub').textContent = `total ${fmt(totalInc)}`;
-  document.getElementById('kpiSpendRate').textContent = totalInc>0 ? (totalSpend/totalInc*100).toFixed(1)+'%' : '—';
-  document.getElementById('kpiSpendSub').textContent = `avg ${fmt(avg(rows.map(r=>r.spend)))}/mo`;
-  document.getElementById('kpiSaveRate').textContent = totalInc>0 ? (totalSave/totalInc*100).toFixed(1)+'%' : '—';
-  document.getElementById('kpiSaveSub').textContent = `total ${fmt(totalSave)}`;
+  // KPIs 1-3: Both Total and Avg shown
+  document.getElementById('kpiIncomeTotal').textContent = fmt(totalInc);
+  document.getElementById('kpiIncomeAvg').textContent   = `avg ${fmt(avg(rows.map(r=>r.tinc)))}/mo`;
 
+  document.getElementById('kpiSpendTotal').textContent  = fmt(totalSpend);
+  document.getElementById('kpiSpendAvg').textContent    = `avg ${fmt(avg(rows.map(r=>r.spend)))}/mo · ${spendRate}`;
+
+  document.getElementById('kpiSaveTotal').textContent   = fmt(totalSave);
+  document.getElementById('kpiSaveAvg').textContent     = `avg ${fmt(avg(rows.map(r=>r.save)))}/mo · ${saveRate}`;
+
+  // KPI 5: Avg MoM Growth
   const momVals = rows.map(r=>r.momPct).filter(v=>v!=null && isFinite(v));
   const avgMom = momVals.length ? avg(momVals) : 0;
   document.getElementById('kpiMom').textContent = momVals.length ? fmtPct(avgMom) : '—';
   document.getElementById('kpiMomSub').textContent = `${momVals.length} months tracked`;
 
+  // KPI 6: Total Net Worth (with $ and % change from previous month)
   const { asOf, map: balMap } = getLatestBalancesMap();
-  latestNetWorth = sum(Object.values(balMap));
+  const lastM = computedMonths[computedMonths.length - 1];
+  const prevM = computedMonths[computedMonths.length - 2];
+  latestNetWorth = (lastM && lastM.estNetWorth > 0) ? lastM.estNetWorth : sum(Object.values(balMap));
+
+  document.getElementById('kpiTotalNW').textContent = fmt(latestNetWorth);
+  if(lastM && prevM){
+    const diff = lastM.estNetWorth - prevM.estNetWorth;
+    const pct = prevM.estNetWorth > 0 ? (diff / prevM.estNetWorth) * 100 : 0;
+    const cls = diff >= 0 ? 'pos' : 'neg';
+    document.getElementById('kpiTotalNWSub').innerHTML =
+      `<span class="${cls}">${diff>=0?'+':''}${fmt(diff)} (${fmtPct(pct)})</span> vs last mo`;
+  } else {
+    document.getElementById('kpiTotalNWSub').textContent = `as of ${asOf}`;
+  }
+
   renderGoalWidget();
 
-  // Cash Reconciliation
+  // KPI 4: Cash Reconciliation
   const totalCashLeftAll = sum(computedMonths.map(r=>r.cashLeft));
   const totalTaxWd = sum(db.taxWithdrawals.map(t=>Number(t.amount)||0));
   const liquidAccounts = db.accounts.filter(a=>a.type==='checking'||a.type==='cash');
@@ -1429,7 +1455,7 @@ function renderCharts(rows, asOf, balMap){
     options:{...baseOpts, scales:{x:baseOpts.scales.x, y:{...baseOpts.scales.y, grace:'4%'}}}
   });
 
-  // Portfolio Allocation Donut + Table (Initial, Current $, Current INR, % Share, % Change)
+  // Portfolio Allocation Donut + Table
   destroyChart('donut');
   document.getElementById('donutMeta').textContent = `as of ${asOf} · all accounts`;
   const fx = parseFloat(document.getElementById('fxRate').value) || 84.5;
