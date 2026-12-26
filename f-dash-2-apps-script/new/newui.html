@@ -170,12 +170,99 @@
   /* ── Hero Net Worth Spotlight ── */
   .hero-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:18px;}
   .hero-card{
-    background:linear-gradient(135deg,rgba(16,185,129,0.11),rgba(56,189,248,0.06) 55%,rgba(16,20,29,0.9));
-    border:1px solid rgba(16,185,129,0.22);
-    border-radius:16px;padding:24px 26px;
-    display:flex;flex-direction:column;justify-content:space-between;
-    position:relative;overflow:hidden;
+   /* ── Goal Tracker Widget (Screenshot Style) ── */
+  .goal-card{
+    background:rgba(16,20,29,0.88);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px 24px;
+    margin-bottom:16px;
   }
+  .goal-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+  .goal-title{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:0.06em;color:var(--text);}
+  .goal-meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px;}
+  .goal-big-pct{font-family:var(--mono);font-size:28px;font-weight:700;color:#3b82f6;}
+
+  .goal-controls-row{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:12px;margin:16px 0 12px;
+  }
+  .target-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .target-lbl{font-family:var(--mono);font-size:11px;color:var(--muted2);margin-right:4px;}
+  .t-btn{
+    background:rgba(24,30,43,0.9);border:1px solid var(--border);
+    border-radius:6px;color:var(--muted);font-family:var(--mono);font-size:11px;
+    padding:4px 10px;cursor:pointer;transition:all 0.15s;
+  }
+  .t-btn:hover{color:var(--text);border-color:var(--border-strong);}
+  .t-btn.active{background:rgba(59,130,246,0.18);border-color:#3b82f6;color:#93c5fd;font-weight:600;}
+
+  .hover-readout{
+    background:rgba(24,30,43,0.95);border:1px solid var(--border-strong);
+    border-radius:6px;padding:4px 12px;font-family:var(--mono);font-size:12px;
+    color:var(--text);margin-left:6px;white-space:nowrap;
+  }
+  .hover-readout .ach{color:var(--green);font-weight:600;}
+  .hover-readout .est{color:var(--blue);font-weight:600;}
+
+  .extra-save-wrap{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--muted);}
+  .extra-save-wrap input[type=range]{width:110px;accent-color:#3b82f6;cursor:pointer;}
+  .extra-save-val{color:#60a5fa;font-weight:600;min-width:44px;}
+
+  /* Interactive Bar */
+  .goal-bar-outer{
+    position:relative;height:14px;border-radius:99px;
+    background:rgba(255,255,255,0.07);cursor:crosshair;margin:6px 0 4px;
+    overflow:visible;
+  }
+  .goal-bar-fill{
+    height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6);
+    transition:width 0.45s cubic-bezier(0.22,1,0.36,1);
+  }
+  .goal-bar-ticks{
+    display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:10px;color:var(--muted2);
+    margin-bottom:14px;position:relative;padding-top:4px;
+  }
+  .goal-tick-mark{
+    position:absolute;top:-14px;width:1px;height:14px;
+    background:rgba(255,255,255,0.18);pointer-events:none;
+  }
+
+  .pmt-note{font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:14px;}
+  .pmt-note strong{color:var(--text);}
+
+  /* 3 Scenario Cards */
+  .sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .sc-card{
+    background:rgba(22,27,36,0.85);border:1px solid var(--border);
+    border-radius:10px;padding:16px 18px;cursor:pointer;
+    position:relative;overflow:hidden;transition:all 0.16s ease;
+  }
+  .sc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:transparent;}
+  .sc-card.conservative.active{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.07);}
+  .sc-card.conservative.active::before{background:#f59e0b;}
+  .sc-card.realistic.active{border-color:rgba(59,130,246,0.55);background:rgba(59,130,246,0.08);}
+  .sc-card.realistic.active::before{background:#3b82f6;}
+  .sc-card.ambitious.active{border-color:rgba(16,185,129,0.55);background:rgba(16,185,129,0.07);}
+  .sc-card.ambitious.active::before{background:#10b981;}
+  .sc-card:hover{border-color:var(--border-strong);}
+
+  .sc-head{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.06em;margin-bottom:10px;}
+  .sc-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.18);}
+  .sc-card.conservative.active .sc-dot{background:#f59e0b;}
+  .sc-card.realistic.active .sc-dot{background:#3b82f6;}
+  .sc-card.ambitious.active .sc-dot{background:#10b981;}
+  .sc-card.conservative .sc-head{color:#fbbf24;}
+  .sc-card.realistic .sc-head{color:#60a5fa;}
+  .sc-card.ambitious .sc-head{color:#34d399;}
+
+  .sc-date{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .sc-away{font-family:var(--mono);font-size:11px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;}
+  .sc-desc{font-family:var(--mono);font-size:11px;color:var(--muted2);line-height:1.6;}
+
+  @media(max-width:860px){.sc-grid{grid-template-columns:1fr;}}  }
   .hero-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);}
   .hero-value{
     font-family:var(--mono);font-size:38px;font-weight:600;letter-spacing:-0.03em;
@@ -489,17 +576,68 @@
     </div>
 
     <!-- ═══ TAB 1: OVERVIEW ═══ -->
-    <div id="tab-dashboard" class="tab-view active">
-      <div class="topbar">
-        <div>
-          <div class="page-title">Financial Overview</div>
-          <div class="page-sub" id="overviewMeta">Connect to Google Sheets to load live figures</div>
+    <div id="tab-dashboard" <div class="goal-card">
+        <div class="goal-top-row">
+          <div>
+            <div class="goal-title" id="goalTitle">🎯 $1M NETWORTH GOAL</div>
+            <div class="goal-meta" id="goalMeta">Loading…</div>
+          </div>
+          <div class="goal-big-pct" id="goalBigPct">0.0%</div>
         </div>
-        <div class="topbar-right">
-          <div class="segmented" id="yearBtns"></div>
+
+        <div class="goal-controls-row">
+          <div class="target-group">
+            <span class="target-lbl">TARGET</span>
+            <button class="t-btn" onclick="setGoalTarget(500000,this)">$500k</button>
+            <button class="t-btn" onclick="setGoalTarget(750000,this)">$750k</button>
+            <button class="t-btn active" onclick="setGoalTarget(1000000,this)">$1M</button>
+            <button class="t-btn" onclick="setGoalTarget(1500000,this)">$1.5M</button>
+            <button class="t-btn" onclick="setGoalTarget(2000000,this)">$2M</button>
+            <span class="hover-readout" id="hoverReadout">Hover bar to inspect</span>
+          </div>
+
+          <div class="extra-save-wrap">
+            <span>Extra save/mo:</span>
+            <input type="range" id="extraSaveSlider" min="0" max="5000" step="100" value="0" oninput="renderGoalWidget()" />
+            <span class="extra-save-val" id="extraSaveVal">+$0</span>
+          </div>
+        </div>
+
+        <!-- Interactive Progress Bar -->
+        <div class="goal-bar-outer" id="goalBarOuter" onmousemove="handleGoalHover(event)" onmouseleave="resetGoalHover()">
+          <div class="goal-bar-fill" id="goalBarFill" style="width:0%;"></div>
+          <div class="goal-tick-mark" style="left:25%;"></div>
+          <div class="goal-tick-mark" style="left:50%;"></div>
+          <div class="goal-tick-mark" style="left:75%;"></div>
+        </div>
+        <div class="goal-bar-ticks" id="goalBarTicks">
+          <span>$0k</span><span>$250k</span><span>$500k</span><span>$750k</span><span>$1M</span>
+        </div>
+
+        <div class="pmt-note" id="pmtNote">Projection: <strong>annuity formula</strong></div>
+
+        <!-- 3 Clickable Scenario Cards -->
+        <div class="sc-grid">
+          <div class="sc-card conservative" id="sc-conservative" onclick="selectScenario('conservative')">
+            <div class="sc-head"><span class="sc-dot"></span>CONSERVATIVE</div>
+            <div class="sc-date" id="scDate-conservative">—</div>
+            <div class="sc-away" id="scAway-conservative">—</div>
+            <div class="sc-desc" id="scDesc-conservative">—</div>
+          </div>
+          <div class="sc-card realistic active" id="sc-realistic" onclick="selectScenario('realistic')">
+            <div class="sc-head"><span class="sc-dot"></span>REALISTIC</div>
+            <div class="sc-date" id="scDate-realistic">—</div>
+            <div class="sc-away" id="scAway-realistic">—</div>
+            <div class="sc-desc" id="scDesc-realistic">—</div>
+          </div>
+          <div class="sc-card ambitious" id="sc-ambitious" onclick="selectScenario('ambitious')">
+            <div class="sc-head"><span class="sc-dot"></span>AMBITIOUS</div>
+            <div class="sc-date" id="scDate-ambitious">—</div>
+            <div class="sc-away" id="scAway-ambitious">—</div>
+            <div class="sc-desc" id="scDesc-ambitious">—</div>
+          </div>
         </div>
       </div>
-
       <!-- Unified Total Net Worth & $1M Roadmap Card -->
       <div class="hero-card" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:14px;">
