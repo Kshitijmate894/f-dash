@@ -167,12 +167,10 @@
   }
   .card-meta{font-size:11px;color:var(--muted2);font-family:var(--mono);}
 
-  /* ── Hero Net Worth Spotlight ── */
-  .hero-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:18px;}
-  .hero-card{
-   /* ── Goal Tracker Widget (Screenshot Style) ── */
+  /* ── Goal Tracker Widget ── */
   .goal-card{
     background:rgba(16,20,29,0.88);
+    backdrop-filter:blur(16px);
     border:1px solid var(--border);
     border-radius:14px;
     padding:22px 24px;
@@ -209,7 +207,6 @@
   .extra-save-wrap input[type=range]{width:110px;accent-color:#3b82f6;cursor:pointer;}
   .extra-save-val{color:#60a5fa;font-weight:600;min-width:44px;}
 
-  /* Interactive Bar */
   .goal-bar-outer{
     position:relative;height:14px;border-radius:99px;
     background:rgba(255,255,255,0.07);cursor:crosshair;margin:6px 0 4px;
@@ -233,7 +230,6 @@
   .pmt-note{font-family:var(--mono);font-size:11px;color:var(--muted2);margin-bottom:14px;}
   .pmt-note strong{color:var(--text);}
 
-  /* 3 Scenario Cards */
   .sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
   .sc-card{
     background:rgba(22,27,36,0.85);border:1px solid var(--border);
@@ -262,28 +258,8 @@
   .sc-away{font-family:var(--mono);font-size:11px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;}
   .sc-desc{font-family:var(--mono);font-size:11px;color:var(--muted2);line-height:1.6;}
 
-  @media(max-width:860px){.sc-grid{grid-template-columns:1fr;}}  }
-  .hero-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);}
-  .hero-value{
-    font-family:var(--mono);font-size:38px;font-weight:600;letter-spacing:-0.03em;
-    margin:6px 0 4px;font-variant-numeric:tabular-nums;
-  }
-  .hero-sub{font-size:12px;color:var(--muted);font-family:var(--mono);}
-  .goal-wrap{margin-top:18px;}
-  .goal-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:7px;}
-  .progress-track{height:8px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;}
-  .progress-fill{
-    height:100%;border-radius:99px;
-    background:linear-gradient(90deg,#10b981,#38bdf8);
-    transition:width 0.55s cubic-bezier(0.22,1,0.36,1);
-    box-shadow:0 0 12px rgba(16,185,129,0.45);
-  }
-  .goal-slider{
-    width:100%;margin-top:10px;accent-color:var(--green);cursor:pointer;height:4px;
-  }
-
-  /* ── KPI Grid ── */
-  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  /* ── KPI Strip ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
   .kpi-card{
     background:var(--surface);border:1px solid var(--border);
     border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;
@@ -422,7 +398,9 @@
   }
 
   /* ── Privacy Mode ── */
-  body.privacy-mode .hero-value,
+  body.privacy-mode .goal-meta,
+  body.privacy-mode .goal-big-pct,
+  body.privacy-mode .hover-readout,
   body.privacy-mode .kpi-value,
   body.privacy-mode .kpi-sub,
   body.privacy-mode .preview-val,
@@ -475,7 +453,9 @@
   .tab-view.active{display:block;animation:fadeIn 0.25s ease;}
 
   @media(max-width:980px){
-    .hero-grid,.charts-two,.preview-strip,.alloc-grid{grid-template-columns:1fr;}
+    .charts-two,.preview-strip,.alloc-grid{grid-template-columns:1fr;}
+    .sc-grid{grid-template-columns:1fr;}
+    .kpi-grid{grid-template-columns:1fr 1fr;}
   }
   @media(max-width:760px){
     .app-shell{flex-direction:column;}
@@ -488,8 +468,6 @@
     .nav-group{flex-direction:row;justify-content:space-around;}
     .nav-item{justify-content:center;padding:8px 10px;font-size:12px;}
     .main{padding:18px 14px 86px;}
-    .kpi-grid{grid-template-columns:1fr 1fr;}
-    .hero-value{font-size:30px;}
   }
 </style>
 </head>
@@ -576,11 +554,23 @@
     </div>
 
     <!-- ═══ TAB 1: OVERVIEW ═══ -->
-    <div id="tab-dashboard" <div class="goal-card">
+    <div id="tab-dashboard" class="tab-view active">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Financial Overview</div>
+          <div class="page-sub" id="overviewMeta">Connect to Google Sheets to load live figures</div>
+        </div>
+        <div class="topbar-right">
+          <div class="segmented" id="yearBtns"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Net Worth Goal & Scenario Widget -->
+      <div class="goal-card">
         <div class="goal-top-row">
           <div>
             <div class="goal-title" id="goalTitle">🎯 $1M NETWORTH GOAL</div>
-            <div class="goal-meta" id="goalMeta">Loading…</div>
+            <div class="goal-meta" id="goalMeta">Connect to backend to load net worth</div>
           </div>
           <div class="goal-big-pct" id="goalBigPct">0.0%</div>
         </div>
@@ -638,44 +628,9 @@
           </div>
         </div>
       </div>
-      <!-- Unified Total Net Worth & $1M Roadmap Card -->
-      <div class="hero-card" style="margin-bottom:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:14px;">
-          <div>
-            <div class="hero-label">Total Net Worth & $1M Roadmap</div>
-            <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
-              <div class="hero-value" id="kpiNetworth" style="margin:4px 0 2px;">—</div>
-              <span class="kpi-pill green" id="etaPill" style="font-size:11px;padding:4px 10px;">Calculating ETA…</span>
-            </div>
-            <div class="hero-sub" id="kpiNetworthSub">from latest balance snapshot</div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
-            <div class="segmented" id="scenarioBtns">
-              <button class="seg-btn" data-sc="conservative" onclick="setScenario('conservative',this)">Conservative (5%)</button>
-              <button class="seg-btn active" data-sc="realistic" onclick="setScenario('realistic',this)">Realistic (8%)</button>
-              <button class="seg-btn" data-sc="optimistic" onclick="setScenario('optimistic',this)">Optimistic (11%)</button>
-            </div>
-            <div class="card-meta" id="nwMeta">$50K milestones · 6-month intervals · capped at $1M</div>
-          </div>
-        </div>
-
-        <!-- Goal Progress Bar + Slider -->
-        <div class="goal-wrap" style="margin-top:0;margin-bottom:18px;">
-          <div class="goal-row">
-            <span>Goal Target: <strong id="goalLabel" style="color:var(--text);">$1,000,000</strong></span>
-            <span id="goalPct" style="color:var(--green);font-weight:600;">0%</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="goalBar" style="width:0%;"></div></div>
-          <input type="range" class="goal-slider" id="goalSlider" min="250000" max="2000000" step="50000" value="1000000" oninput="updateGoalBar()" />
-        </div>
-
-        <!-- Interactive Roadmap Chart -->
-        <div class="canvas-wrap" style="height:310px;"><canvas id="networthChart"></canvas></div>
-      </div>
 
       <!-- 4-Column KPI Strip -->
-      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;">
+      <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Avg Income</span><span class="kpi-pill green">IN</span></div>
           <div class="kpi-value pos" id="kpiIncome">—</div>
@@ -697,8 +652,9 @@
           <div class="kpi-sub">TINC−TEXP + tax wd</div>
         </div>
       </div>
+
       <!-- Primary Cash Flow Chart -->
-      <div class="card" style="margin-top:16px;">
+      <div class="card">
         <div class="card-header">
           <span class="card-title">Cash Flow Trend</span>
           <span class="card-meta">Income · Spend (excl. inv) · Saved</span>
@@ -869,9 +825,16 @@ const COLORS = ['#10b981','#38bdf8','#a78bfa','#f59e0b','#f43f5e','#2dd4bf','#60
 let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [] };
 let computedMonths = [];
 let activeYear = 'all';
-let activeScenario = 'realistic';
 let latestNetWorth = 0;
 let charts = {};
+
+let goalTarget = 1000000;
+let selectedScenario = 'realistic';
+const SCENARIOS = {
+  conservative: { rate: 0.05, pmtMult: 0.9, label: '5% annual return · markets underperform' },
+  realistic:    { rate: 0.09, pmtMult: 1.0, label: '9% annual return · S&P500 long-run avg' },
+  ambitious:    { rate: 0.14, pmtMult: 1.1, label: '14% annual return · strong bull market' }
+};
 
 const fmt = n => isNaN(n) ? '—' : (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
 const sum = arr => arr.reduce((a,b)=>a+b,0);
@@ -919,18 +882,94 @@ function togglePrivacy(){
   const on = document.body.classList.toggle('privacy-mode');
   document.getElementById('privacyBtn').classList.toggle('active', on);
 }
-function updateGoalBar(){
-  const goal = Number(document.getElementById('goalSlider').value) || 1000000;
-  document.getElementById('goalLabel').textContent = fmt(goal);
-  const pct = Math.max(0, Math.min(100, latestNetWorth / goal * 100));
-  document.getElementById('goalPct').textContent = pct.toFixed(1) + '%';
-  document.getElementById('goalBar').style.width = pct.toFixed(1) + '%';
+
+// ── Interactive Goal Widget ──
+function getBasePmt(){
+  return Math.max(0, avg(computedMonths.slice(-12).map(r => r.save)));
 }
-function setScenario(sc, btn){
-  activeScenario = sc;
-  document.querySelectorAll('#scenarioBtns .seg-btn').forEach(b=>b.classList.remove('active'));
+function monthsToTarget(pv, target, annRate, pmt){
+  if(pv >= target) return 0;
+  const r = annRate / 12;
+  let bal = pv;
+  for(let m = 1; m <= 600; m++){
+    bal = bal * (1 + r) + pmt;
+    if(bal >= target) return m;
+  }
+  return 600;
+}
+function fmtTargetShort(v){
+  return v >= 1000000 ? '$' + (v/1000000) + 'M' : '$' + (v/1000) + 'k';
+}
+function setGoalTarget(val, btn){
+  goalTarget = val;
+  document.querySelectorAll('.t-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  renderNetWorthChart();
+  renderGoalWidget();
+}
+function selectScenario(sc){
+  selectedScenario = sc;
+  document.querySelectorAll('.sc-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('sc-' + sc).classList.add('active');
+  resetGoalHover();
+}
+function renderGoalWidget(){
+  const extra = Number(document.getElementById('extraSaveSlider').value) || 0;
+  document.getElementById('extraSaveVal').textContent = '+$' + extra.toLocaleString('en-US');
+
+  const nw = Math.max(0, latestNetWorth);
+  const pct = Math.min(100, (nw / goalTarget) * 100);
+  const toGo = Math.max(0, goalTarget - nw);
+  const basePmt = getBasePmt();
+
+  document.getElementById('goalTitle').textContent = `🎯 ${fmtTargetShort(goalTarget)} NETWORTH GOAL`;
+  document.getElementById('goalMeta').textContent = `${fmt(nw)} of ${fmt(goalTarget)}  ·  ${fmt(toGo)} to go`;
+  document.getElementById('goalBigPct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('goalBarFill').style.width = pct.toFixed(2) + '%';
+
+  document.getElementById('goalBarTicks').innerHTML = [0, 0.25, 0.5, 0.75, 1]
+    .map(f => `<span>${fmtTargetShort(goalTarget * f)}</span>`).join('');
+
+  document.getElementById('pmtNote').innerHTML =
+    `Projection: <strong>annuity formula</strong>  ·  Base PMT = ${fmt(basePmt)}/mo (last 12mo avg)`;
+
+  const now = new Date();
+  Object.entries(SCENARIOS).forEach(([key, cfg]) => {
+    const pmt = basePmt * cfg.pmtMult + extra;
+    const mo = monthsToTarget(nw, goalTarget, cfg.rate, pmt);
+    const d = new Date(now.getFullYear(), now.getMonth() + mo, 1);
+    const dateStr = mo === 0 ? 'Achieved!' : d.toLocaleString('en-US', { month:'short', year:'numeric' });
+    document.getElementById('scDate-' + key).textContent = dateStr;
+    document.getElementById('scAway-' + key).textContent =
+      mo === 0 ? 'Goal reached' : `${mo} months  ·  ${(mo/12).toFixed(1)} yrs away`;
+    document.getElementById('scDesc-' + key).innerHTML =
+      `${cfg.label}<br/>+ ${fmt(pmt)}/mo savings`;
+  });
+
+  resetGoalHover();
+}
+function handleGoalHover(e){
+  const rect = e.currentTarget.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const hoverAmt = Math.round(frac * goalTarget);
+  const nw = Math.max(0, latestNetWorth);
+  const el = document.getElementById('hoverReadout');
+
+  if(hoverAmt <= nw){
+    el.innerHTML = `${fmt(hoverAmt)} <span class="ach">✓ achieved</span>`;
+  } else {
+    const cfg = SCENARIOS[selectedScenario];
+    const extra = Number(document.getElementById('extraSaveSlider').value) || 0;
+    const pmt = getBasePmt() * cfg.pmtMult + extra;
+    const mo = monthsToTarget(nw, hoverAmt, cfg.rate, pmt);
+    const d = new Date(new Date().getFullYear(), new Date().getMonth() + mo, 1);
+    const dateStr = d.toLocaleString('en-US', { month:'short', year:'numeric' });
+    el.innerHTML = `${fmt(hoverAmt)} <span class="est">· est. ${dateStr} (${selectedScenario})</span>`;
+  }
+}
+function resetGoalHover(){
+  const nw = Math.max(0, latestNetWorth);
+  document.getElementById('hoverReadout').innerHTML =
+    `${fmt(nw)} <span class="ach">✓ achieved</span>`;
 }
 
 // ── Credentials & API ──
@@ -1070,9 +1109,7 @@ function renderAll(){
 
   const { asOf, map: balMap } = getLatestBalancesMap();
   latestNetWorth = sum(Object.values(balMap));
-  document.getElementById('kpiNetworth').textContent = fmt(latestNetWorth);
-  document.getElementById('kpiNetworthSub').textContent = `snapshot as of ${asOf}`;
-  updateGoalBar();
+  renderGoalWidget();
 
   // Cash Reconciliation
   const totalCashLeftAll = sum(computedMonths.map(r=>r.cashLeft));
@@ -1096,7 +1133,6 @@ function renderAll(){
   `;
 
   renderLedger();
-  renderNetWorthChart();
   renderCharts(rows, asOf, balMap);
 }
 
@@ -1117,110 +1153,6 @@ function renderLedger(){
     <td><span class="badge ${r.cashLeft>=0?'pos':'neg'}">${fmt(r.cashLeft)}</span></td>
     <td class="notes-cell">${esc(r.notes)}</td>
   </tr>`).join('');
-}
-
-// ── Dedicated Total Net Worth & $1M Roadmap Chart ──
-function renderNetWorthChart(){
-  destroyChart('nw');
-  const rates = { conservative: 0.05, realistic: 0.08, optimistic: 0.11 };
-  const annRate = rates[activeScenario] || 0.08;
-  const moRate = annRate / 12;
-  const avgSave = Math.max(0, avg(computedMonths.slice(-12).map(r=>r.save)));
-
-  const startNW = Math.max(0, latestNetWorth);
-  const MAX_NW = 1000000;
-  const now = new Date();
-  const labels = [];
-  const data = [];
-
-  let bal = startNW;
-  for(let m = 0; m <= 240; m++){
-    if(m % 6 === 0){
-      const d = new Date(now.getFullYear(), now.getMonth() + m, 1);
-      const mon = d.toLocaleString('en-US',{month:'short'});
-      labels.push(`${mon} '${String(d.getFullYear()).slice(2)}`);
-      data.push(Math.min(MAX_NW, Math.round(bal)));
-      if(bal >= MAX_NW) break;
-    }
-    bal = bal * (1 + moRate) + avgSave;
-  }
-
-  document.getElementById('nwMeta').textContent =
-    `$50K milestones · 6-month intervals · avg save ${fmt(avgSave)}/mo · ${(annRate*100).toFixed(0)}% annual return`;
-
-  // Custom plugin for subtle $50K milestone horizontal dashed lines
-  const milestonePlugin = {
-    id: 'milestoneLines',
-    beforeDatasetsDraw(chart){
-      const {ctx, chartArea:{left,right}, scales:{y}} = chart;
-      ctx.save();
-      for(let v = 50000; v <= MAX_NW; v += 50000){
-        const yPos = y.getPixelForValue(v);
-        if(yPos < chart.chartArea.top || yPos > chart.chartArea.bottom) continue;
-        const isMajor = v % 250000 === 0;
-        ctx.beginPath();
-        ctx.setLineDash(isMajor ? [6,4] : [2,4]);
-        ctx.strokeStyle = isMajor ? 'rgba(16,185,129,0.28)' : 'rgba(148,163,184,0.12)';
-        ctx.lineWidth = isMajor ? 1.2 : 1;
-        ctx.moveTo(left, yPos);
-        ctx.lineTo(right, yPos);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-  };
-
-  const ctx = document.getElementById('networthChart').getContext('2d');
-  const grad = ctx.createLinearGradient(0,0,0,300);
-  const colorMap = { conservative:'#f59e0b', realistic:'#10b981', optimistic:'#38bdf8' };
-  const lineCol = colorMap[activeScenario] || '#10b981';
-  grad.addColorStop(0, lineCol + '33');
-  grad.addColorStop(1, lineCol + '00');
-
-  charts.nw = new Chart(ctx, {
-    type:'line',
-    data:{
-      labels,
-      datasets:[{
-        label:`Projected Net Worth (${activeScenario})`,
-        data,
-        borderColor:lineCol,
-        backgroundColor:grad,
-        fill:true,
-        borderWidth:2.4,
-        tension:0.35,
-        pointRadius:3,
-        pointHoverRadius:5,
-        pointBackgroundColor:lineCol
-      }]
-    },
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
-      plugins:{
-        legend:{display:false},
-        tooltip:{
-          backgroundColor:'rgba(10,13,20,0.95)', borderColor:'rgba(148,163,184,0.2)', borderWidth:1,
-          titleColor:'#f1f5f9', bodyColor:'#cbd5e1', padding:10, cornerRadius:8,
-          callbacks:{label:c=>` Projected Net Worth: ${fmt(c.parsed.y)}`}
-        }
-      },
-      scales:{
-        x:{ticks:{color:'#64748b',font:{family:"'JetBrains Mono'",size:10}},grid:{display:false}},
-        y:{
-          min:0, max:MAX_NW,
-          ticks:{
-            stepSize:50000,
-            color:'#64748b',
-            font:{family:"'JetBrains Mono'",size:10},
-            callback:v=> v===0 ? '$0' : (v===1000000 ? '$1M' : '$'+(v/1000)+'k')
-          },
-          grid:{display:false}
-        }
-      }
-    },
-    plugins:[milestonePlugin]
-  });
 }
 
 function renderCharts(rows, asOf, balMap){
@@ -1262,7 +1194,7 @@ function renderCharts(rows, asOf, balMap){
     options:baseOpts
   });
 
-  // Full-Width Cumulative Invested by Account (tight Y-axis fit)
+  // Full-Width Cumulative Invested by Account
   destroyChart('acct');
   const invAccounts = db.accounts.filter(a=>a.type==='investment');
   charts.acct = new Chart(document.getElementById('accountChart').getContext('2d'), {
