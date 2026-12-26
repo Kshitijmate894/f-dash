@@ -51,7 +51,6 @@
     overflow-x:hidden;
   }
 
-  /* ── Layout Shell ── */
   .app-shell{display:flex;min-height:100vh;}
   .sidebar{
     width:var(--sidebar-w);
@@ -124,7 +123,6 @@
   .icon-btn:hover{color:var(--text);border-color:var(--border-strong);background:var(--card-hover);}
   .icon-btn.active{color:var(--amber);border-color:rgba(245,158,11,0.4);background:var(--amber-soft);}
 
-  /* ── Main Content ── */
   .main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1440px;margin:0 auto;width:100%;}
   .topbar{
     display:flex;align-items:center;justify-content:space-between;
@@ -142,7 +140,6 @@
     text-transform:uppercase;letter-spacing:0.08em;color:var(--muted2);
   }
 
-  /* ── Segmented Controls ── */
   .segmented{
     display:inline-flex;background:rgba(16,20,29,0.9);
     border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap;
@@ -155,7 +152,6 @@
   .seg-btn:hover{color:var(--text);}
   .seg-btn.active{background:rgba(16,185,129,0.18);color:var(--green);border:1px solid rgba(16,185,129,0.35);}
 
-  /* ── Glass Cards ── */
   .card{
     background:var(--surface);
     backdrop-filter:blur(16px);
@@ -175,7 +171,20 @@
   }
   .card-meta{font-size:11px;color:var(--muted2);font-family:var(--mono);}
 
-  /* ── Goal Tracker Widget ── */
+  .rates-strip{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:rgba(8,10,15,0.55);border:1px solid var(--border);
+    border-radius:10px;padding:10px 14px;margin-bottom:14px;
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+  }
+  .rate-item{display:flex;align-items:center;gap:6px;}
+  .rate-input{
+    width:74px;background:rgba(16,20,29,0.9);border:1px solid var(--border);
+    border-radius:6px;color:var(--text);padding:4px 7px;
+    font-family:var(--mono);font-size:11px;outline:none;
+  }
+  .rate-input:focus{border-color:var(--blue);}
+
   .goal-card{
     background:rgba(16,20,29,0.88);
     backdrop-filter:blur(16px);
@@ -265,7 +274,6 @@
   .sc-away{font-family:var(--mono);font-size:11px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;}
   .sc-desc{font-family:var(--mono);font-size:11px;color:var(--muted2);line-height:1.6;}
 
-  /* ── 6-Column KPI Strip ── */
   .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:16px;}
   .kpi-card{
     background:var(--surface);border:1px solid var(--border);
@@ -287,12 +295,10 @@
   .kpi-value{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;}
   .kpi-sub{font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:4px;line-height:1.35;}
 
-  /* ── Charts Layout ── */
   .charts-two{display:grid;grid-template-columns:1.2fr 0.8fr;gap:16px;margin-top:16px;}
   .alloc-grid{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start;}
   .canvas-wrap{position:relative;width:100%;}
 
-  /* ── Tables ── */
   .table-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .search-input{
     background:var(--card);border:1px solid var(--border);border-radius:8px;
@@ -322,7 +328,6 @@
   .acct-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;}
   .pos{color:var(--green);}.neg{color:var(--red);}.amt{color:var(--text);}.blu{color:var(--blue);}
 
-  /* ── Forms ── */
   .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
   .field label{
     display:block;font-size:10px;font-weight:600;text-transform:uppercase;
@@ -368,7 +373,6 @@
   .preview-lbl{font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:0.07em;font-family:var(--mono);}
   .preview-val{font-size:20px;font-weight:600;font-family:var(--mono);margin-top:4px;font-variant-numeric:tabular-nums;}
 
-  /* ── Recon Lines ── */
   .recon-line{
     display:flex;justify-content:space-between;align-items:center;
     padding:9px 0;border-bottom:1px dashed rgba(148,163,184,0.1);
@@ -382,7 +386,6 @@
   }
   .recon-total.ok{background:var(--green-soft);border-color:rgba(16,185,129,0.3);}
 
-  /* ── Setup Drawer ── */
   .conn-bar{
     display:flex;align-items:center;justify-content:space-between;
     background:var(--surface);border:1px solid var(--border);border-radius:12px;
@@ -393,7 +396,6 @@
     padding:18px 20px;margin-top:-12px;margin-bottom:20px;display:none;
   }
 
-  /* ── Privacy Mode ── */
   body.privacy-mode .goal-meta,
   body.privacy-mode .goal-big-pct,
   body.privacy-mode .hover-readout,
@@ -405,7 +407,6 @@
     filter:blur(7px);user-select:none;transition:filter 0.2s;
   }
 
-  /* ── Password Gate ── */
   .pw-gate{
     position:fixed;inset:0;background:var(--bg);
     background-image:radial-gradient(600px circle at 50% 40%,rgba(16,185,129,0.1),transparent 60%);
@@ -426,7 +427,6 @@
   .pw-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,0.15);}
   .pw-err{color:var(--red);font-family:var(--mono);font-size:11px;min-height:18px;margin-top:8px;}
 
-  /* ── Toast Stack ── */
   .toast-wrap{
     position:fixed;bottom:22px;right:22px;z-index:1000;
     display:flex;flex-direction:column;gap:8px;pointer-events:none;
@@ -470,7 +470,6 @@
 </head>
 <body>
 
-<!-- Password Gate -->
 <div class="pw-gate" id="pwGate">
   <div class="pw-box">
     <div class="pw-brand">
@@ -485,7 +484,6 @@
 </div>
 
 <div class="app-shell">
-  <!-- Compact Left Sidebar (120px) -->
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-mark">f$</div>
@@ -520,9 +518,7 @@
     </div>
   </aside>
 
-  <!-- Main Workspace -->
   <main class="main">
-    <!-- Collapsible Connection Bar -->
     <div class="conn-bar" onclick="toggleSetup()">
       <span style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0.06em;">
         &#9881; APPS SCRIPT BACKEND CONNECTION
@@ -559,7 +555,6 @@
         </div>
       </div>
 
-      <!-- Interactive Net Worth Goal & Scenario Widget -->
       <div class="goal-card">
         <div class="goal-top-row">
           <div>
@@ -621,13 +616,11 @@
         </div>
       </div>
 
-      <!-- Year Filter (applies to KPIs, Charts & Ledger below) -->
       <div class="filter-bar">
         <span class="filter-label">Filter KPIs, Charts & Monthly Data by Year</span>
         <div class="segmented" id="yearBtns"></div>
       </div>
 
-      <!-- 6-Column KPI Strip -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Income</span><span class="kpi-pill green">IN</span></div>
@@ -661,7 +654,6 @@
         </div>
       </div>
 
-      <!-- Net Worth Over Time Chart -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">Net Worth Over Time</span>
@@ -670,7 +662,6 @@
         <div class="canvas-wrap" style="height:260px;"><canvas id="nwOverTimeChart"></canvas></div>
       </div>
 
-      <!-- Income Savings vs Investment Returns (All-Time Annual Breakdown) -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Income Savings vs. Investment Returns (All-Time)</span>
@@ -679,7 +670,6 @@
         <div class="canvas-wrap" style="height:270px;"><canvas id="savingsVsReturnsChart"></canvas></div>
       </div>
 
-      <!-- Cash Flow Trend -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Cash Flow Trend</span>
@@ -688,7 +678,6 @@
         <div class="canvas-wrap" style="height:270px;"><canvas id="incomeChart"></canvas></div>
       </div>
 
-      <!-- Full-Width Cumulative Invested by Account -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Cumulative Invested by Account</span>
@@ -697,7 +686,6 @@
         <div class="canvas-wrap" style="height:290px;"><canvas id="accountChart"></canvas></div>
       </div>
 
-      <!-- Portfolio Allocation: Pie Chart + Table -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Portfolio Allocation</span>
@@ -705,13 +693,13 @@
             <span class="card-meta" id="donutMeta">latest snapshot · all accounts</span>
             <label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
               USD→INR
-              <input type="number" step="0.1" id="fxRate" value="84.5" oninput="renderAll();renderDynamicForms();"
-                style="width:64px;background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:3px 6px;font-family:var(--mono);font-size:11px;" />
+              <input type="number" step="0.01" id="fxRate" value="92.86" oninput="syncRates('fx', this.value)"
+                style="width:70px;background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:3px 6px;font-family:var(--mono);font-size:11px;" />
             </label>
             <label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
               24K Gold ($/g)
-              <input type="number" step="0.1" id="goldPriceG" value="105" oninput="renderAll();renderDynamicForms();"
-                style="width:64px;background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:3px 6px;font-family:var(--mono);font-size:11px;" />
+              <input type="number" step="0.01" id="goldPriceG" value="116.92" oninput="syncRates('gold', this.value)"
+                style="width:74px;background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:3px 6px;font-family:var(--mono);font-size:11px;" />
             </label>
           </div>
         </div>
@@ -733,7 +721,6 @@
         </div>
       </div>
 
-      <!-- Annual Summary Table -->
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Annual Summary</span>
@@ -756,7 +743,6 @@
         </div>
       </div>
 
-      <!-- Full Monthly Data Table -->
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Monthly Data</span>
@@ -830,7 +816,7 @@
       <div class="topbar">
         <div>
           <div class="page-title">Balances & Reconciliation</div>
-          <div class="page-sub">Snapshot current values, add accounts, and audit cash flow</div>
+          <div class="page-sub">Snapshot current values, live FX & gold rates, and audit cash flow</div>
         </div>
       </div>
 
@@ -839,6 +825,17 @@
           <div class="card-header">
             <span class="card-title">Current Balances Snapshot</span>
             <input type="text" id="balAsOf" placeholder="2026-12" style="background:rgba(8,10,15,0.6);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:4px 10px;font-family:var(--mono);font-size:11px;width:96px;" />
+          </div>
+          <div class="rates-strip">
+            <div class="rate-item">
+              <span>USD→INR</span>
+              <input type="number" step="0.01" id="balFxRate" class="rate-input" value="92.86" oninput="syncRates('fx', this.value)" />
+            </div>
+            <div class="rate-item">
+              <span>24K Gold ($/g)</span>
+              <input type="number" step="0.01" id="balGoldPriceG" class="rate-input" value="116.92" oninput="syncRates('gold', this.value)" />
+            </div>
+            <span id="ratesMeta" style="color:var(--muted2);margin-left:auto;">auto-synced daily</span>
           </div>
           <div id="balanceInputsContainer"><span class="card-meta">Sync backend to load accounts…</span></div>
           <button class="btn btn-blue" style="margin-top:16px;width:100%;" onclick="saveBalances()">Save Balances Snapshot</button>
@@ -893,6 +890,8 @@ const MONTH_ORDER = ['January','February','March','April','May','June','July','A
 const COLORS = ['#10b981','#38bdf8','#a78bfa','#f59e0b','#f43f5e','#2dd4bf','#60a5fa','#fb923c','#c084fc','#4ade80','#e879f9','#facc15','#34d399','#818cf8'];
 const GOLD_GRAMS = 5;
 const GOLD_INITIAL_USD = 661;
+const DEFAULT_FX = 92.86;
+const DEFAULT_GOLD_G = 116.92;
 
 let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [] };
 let computedMonths = [];
@@ -930,6 +929,23 @@ function toast(msg, type=''){
   el.textContent = msg;
   document.getElementById('toastWrap').appendChild(el);
   setTimeout(()=>el.remove(), 3400);
+}
+
+// Keep Overview and Balances rate inputs in sync
+function syncRates(which, val){
+  if(which === 'fx'){
+    const a = document.getElementById('fxRate');
+    const b = document.getElementById('balFxRate');
+    if(a && a.value !== val) a.value = val;
+    if(b && b.value !== val) b.value = val;
+  } else if(which === 'gold'){
+    const a = document.getElementById('goldPriceG');
+    const b = document.getElementById('balGoldPriceG');
+    if(a && a.value !== val) a.value = val;
+    if(b && b.value !== val) b.value = val;
+  }
+  renderAll();
+  renderDynamicForms();
 }
 
 // ── Password Gate ──
@@ -1066,6 +1082,45 @@ function resetGoalHover(){
     `${fmt(nw)} <span class="ach">✓ achieved (${label})</span>`;
 }
 
+// ── Live Market Rates ──
+async function fetchLiveFXRate(){
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD');
+    const json = await res.json();
+    const rate = json?.rates?.INR;
+    if(rate && isFinite(rate)){
+      const rounded = Number(rate.toFixed(2));
+      const a = document.getElementById('fxRate');
+      const b = document.getElementById('balFxRate');
+      if(a) a.value = rounded;
+      if(b) b.value = rounded;
+      return rounded;
+    }
+  } catch(e){
+    console.warn('Live FX fetch failed, using fallback:', e);
+  }
+  return parseFloat(document.getElementById('fxRate')?.value) || DEFAULT_FX;
+}
+
+async function fetchLiveGoldRate(){
+  try {
+    const res = await fetch('https://api.metalcharts.org/v1/gold');
+    const json = await res.json();
+    const oz = Number(json?.price || json?.data?.price || json?.usd);
+    if(oz && isFinite(oz) && oz > 500){
+      const perGram = Number((oz / 31.1035).toFixed(2));
+      const a = document.getElementById('goldPriceG');
+      const b = document.getElementById('balGoldPriceG');
+      if(a) a.value = perGram;
+      if(b) b.value = perGram;
+      return perGram;
+    }
+  } catch(e){
+    console.warn('Live Gold fetch failed, using fallback:', e);
+  }
+  return parseFloat(document.getElementById('goldPriceG')?.value) || DEFAULT_GOLD_G;
+}
+
 // ── Credentials & API ──
 function getCreds(){
   return {
@@ -1107,7 +1162,7 @@ async function apiPost(action, data){
 async function loadData(){
   const {url, token} = getCreds();
   if(!url || !token){ toast('Enter Web App URL & Secret Token', 'err'); return; }
-  toast('Syncing from Google Sheets…');
+  toast('Syncing from Google Sheets & live rates…');
   try {
     const res = await fetch(`${url}?token=${encodeURIComponent(token)}`);
     const json = await res.json();
@@ -1121,6 +1176,10 @@ async function loadData(){
       localStorage.removeItem(STORE_KEY);
       document.getElementById('savedNotice').style.display='none';
     }
+
+    const [fxNow, goldNow] = await Promise.all([fetchLiveFXRate(), fetchLiveGoldRate()]);
+    const metaEl = document.getElementById('ratesMeta');
+    if(metaEl) metaEl.textContent = `FX ${fxNow} · Gold $${goldNow}/g`;
 
     document.getElementById('statusText').textContent = 'LIVE';
     document.getElementById('liveDot').classList.add('live');
@@ -1150,8 +1209,8 @@ function getLatestBalancesMap(){
 }
 
 function getAccountValuation(a, balMap, lastSnap){
-  const fx = parseFloat(document.getElementById('fxRate')?.value) || 84.5;
-  const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || 105;
+  const fx = parseFloat(document.getElementById('fxRate')?.value) || DEFAULT_FX;
+  const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || DEFAULT_GOLD_G;
   const raw = Number(balMap[a.id]) || 0;
 
   if(a.id === 'ind_sbi'){
@@ -1411,7 +1470,6 @@ function renderCharts(rows, asOf, balMap){
     }
   };
 
-  // Net Worth Over Time
   destroyChart('nwTime');
   const nwCtx = document.getElementById('nwOverTimeChart').getContext('2d');
   const gNW = nwCtx.createLinearGradient(0,0,0,260);
@@ -1426,7 +1484,6 @@ function renderCharts(rows, asOf, balMap){
     options:baseOpts
   });
 
-  // Income Savings vs Investment Returns (All-Time Annual Stacked Bar)
   destroyChart('savRet');
   const annual = getAnnualRows();
   charts.savRet = new Chart(document.getElementById('savingsVsReturnsChart').getContext('2d'), {
@@ -1447,7 +1504,6 @@ function renderCharts(rows, asOf, balMap){
     }
   });
 
-  // Income vs Spend vs Saved
   destroyChart('inc');
   const incCtx = document.getElementById('incomeChart').getContext('2d');
   const gGreen = incCtx.createLinearGradient(0,0,0,260);
@@ -1464,7 +1520,6 @@ function renderCharts(rows, asOf, balMap){
     options:baseOpts
   });
 
-  // Cumulative Invested by Account
   destroyChart('acct');
   const invAccounts = db.accounts.filter(a=>a.type==='investment');
   charts.acct = new Chart(document.getElementById('accountChart').getContext('2d'), {
@@ -1479,10 +1534,9 @@ function renderCharts(rows, asOf, balMap){
     options:{...baseOpts, scales:{x:baseOpts.scales.x, y:{...baseOpts.scales.y, grace:'4%'}}}
   });
 
-  // Portfolio Allocation Donut + Table
   destroyChart('donut');
   document.getElementById('donutMeta').textContent = `as of ${asOf} · all accounts`;
-  const fx = parseFloat(document.getElementById('fxRate').value) || 84.5;
+  const fx = parseFloat(document.getElementById('fxRate').value) || DEFAULT_FX;
   const lastSnap = computedMonths.length ? computedMonths[computedMonths.length-1].cumSnap : {};
 
   const items = db.accounts.map((a, i) => {
@@ -1532,8 +1586,8 @@ function renderDynamicForms(){
   `).join('');
 
   const { map: balMap } = getLatestBalancesMap();
-  const fx = parseFloat(document.getElementById('fxRate')?.value) || 84.5;
-  const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || 105;
+  const fx = parseFloat(document.getElementById('fxRate')?.value) || DEFAULT_FX;
+  const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || DEFAULT_GOLD_G;
 
   document.getElementById('balanceInputsContainer').innerHTML = db.accounts.map(a => {
     let labelExtra = a.type;
@@ -1541,11 +1595,11 @@ function renderDynamicForms(){
     let note = '';
     if(a.id === 'ind_sbi'){
       labelExtra = 'INR input';
-      note = `<div style="font-size:10px;color:var(--blue);font-family:var(--mono);margin-top:2px;">≈ ${fmt(val / fx)} USD</div>`;
+      note = `<div style="font-size:10px;color:var(--blue);font-family:var(--mono);margin-top:2px;">≈ ${fmt(val / fx)} USD (at ${fx})</div>`;
     } else if(a.id === 'gold'){
       labelExtra = '5g · auto';
-      val = GOLD_GRAMS * goldPerG;
-      note = `<div style="font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:2px;">Initial: $661</div>`;
+      val = Number((GOLD_GRAMS * goldPerG).toFixed(2));
+      note = `<div style="font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:2px;">Initial: $661 · $${goldPerG}/g</div>`;
     }
     return `
       <div class="flow-row" style="grid-template-columns:1.5fr 1fr;">
