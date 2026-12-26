@@ -500,64 +500,65 @@
         </div>
       </div>
 
-      <!-- Hero Net Worth + 4 KPIs -->
-      <div class="hero-grid">
-        <div class="hero-card">
+      <!-- Unified Total Net Worth & $1M Roadmap Card -->
+      <div class="hero-card" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:14px;">
           <div>
-            <div class="hero-label">Total Net Worth</div>
-            <div class="hero-value" id="kpiNetworth">—</div>
+            <div class="hero-label">Total Net Worth & $1M Roadmap</div>
+            <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
+              <div class="hero-value" id="kpiNetworth" style="margin:4px 0 2px;">—</div>
+              <span class="kpi-pill green" id="etaPill" style="font-size:11px;padding:4px 10px;">Calculating ETA…</span>
+            </div>
             <div class="hero-sub" id="kpiNetworthSub">from latest balance snapshot</div>
           </div>
-          <div class="goal-wrap">
-            <div class="goal-row">
-              <span>Goal Target: <strong id="goalLabel" style="color:var(--text);">$1,000,000</strong></span>
-              <span id="goalPct" style="color:var(--green);font-weight:600;">0%</span>
+
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+            <div class="segmented" id="scenarioBtns">
+              <button class="seg-btn" data-sc="conservative" onclick="setScenario('conservative',this)">Conservative (5%)</button>
+              <button class="seg-btn active" data-sc="realistic" onclick="setScenario('realistic',this)">Realistic (8%)</button>
+              <button class="seg-btn" data-sc="optimistic" onclick="setScenario('optimistic',this)">Optimistic (11%)</button>
             </div>
-            <div class="progress-track"><div class="progress-fill" id="goalBar" style="width:0%;"></div></div>
-            <input type="range" class="goal-slider" id="goalSlider" min="250000" max="2000000" step="50000" value="1000000" oninput="updateGoalBar()" />
+            <div class="card-meta" id="nwMeta">$50K milestones · 6-month intervals · capped at $1M</div>
           </div>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-label">Avg Income</span><span class="kpi-pill green">IN</span></div>
-            <div class="kpi-value pos" id="kpiIncome">—</div>
-            <div class="kpi-sub" id="kpiIncomeSub">—</div>
+        <!-- Goal Progress Bar + Slider -->
+        <div class="goal-wrap" style="margin-top:0;margin-bottom:18px;">
+          <div class="goal-row">
+            <span>Goal Target: <strong id="goalLabel" style="color:var(--text);">$1,000,000</strong></span>
+            <span id="goalPct" style="color:var(--green);font-weight:600;">0%</span>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-label">Spend Rate</span><span class="kpi-pill red">OUT</span></div>
-            <div class="kpi-value neg" id="kpiSpendRate">—</div>
-            <div class="kpi-sub" id="kpiSpendSub">—</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-label">Savings Rate</span><span class="kpi-pill purple">SAVE</span></div>
-            <div class="kpi-value" style="color:var(--purple);" id="kpiSaveRate">—</div>
-            <div class="kpi-sub" id="kpiSaveSub">—</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-top"><span class="kpi-label">Cash Discrepancy</span><span class="kpi-pill amber">RECON</span></div>
-            <div class="kpi-value" style="color:var(--amber);" id="kpiDisc">—</div>
-            <div class="kpi-sub">TINC−TEXP + tax wd</div>
-          </div>
+          <div class="progress-track"><div class="progress-fill" id="goalBar" style="width:0%;"></div></div>
+          <input type="range" class="goal-slider" id="goalSlider" min="250000" max="2000000" step="50000" value="1000000" oninput="updateGoalBar()" />
         </div>
-      </div>
 
-      <!-- Full-Width Total Net Worth Projection Chart with Milestones -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <span class="card-title">Total Net Worth & $1M Roadmap</span>
-            <div class="card-meta" id="nwMeta" style="margin-top:2px;">$50K milestones · 6-month intervals · capped at $1M</div>
-          </div>
-          <div class="segmented" id="scenarioBtns">
-            <button class="seg-btn" data-sc="conservative" onclick="setScenario('conservative',this)">Conservative (5%)</button>
-            <button class="seg-btn active" data-sc="realistic" onclick="setScenario('realistic',this)">Realistic (8%)</button>
-            <button class="seg-btn" data-sc="optimistic" onclick="setScenario('optimistic',this)">Optimistic (11%)</button>
-          </div>
-        </div>
+        <!-- Interactive Roadmap Chart -->
         <div class="canvas-wrap" style="height:310px;"><canvas id="networthChart"></canvas></div>
       </div>
 
+      <!-- 4-Column KPI Strip -->
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;">
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Avg Income</span><span class="kpi-pill green">IN</span></div>
+          <div class="kpi-value pos" id="kpiIncome">—</div>
+          <div class="kpi-sub" id="kpiIncomeSub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Spend Rate</span><span class="kpi-pill red">OUT</span></div>
+          <div class="kpi-value neg" id="kpiSpendRate">—</div>
+          <div class="kpi-sub" id="kpiSpendSub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Savings Rate</span><span class="kpi-pill purple">SAVE</span></div>
+          <div class="kpi-value" style="color:var(--purple);" id="kpiSaveRate">—</div>
+          <div class="kpi-sub" id="kpiSaveSub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-label">Cash Discrepancy</span><span class="kpi-pill amber">RECON</span></div>
+          <div class="kpi-value" style="color:var(--amber);" id="kpiDisc">—</div>
+          <div class="kpi-sub">TINC−TEXP + tax wd</div>
+        </div>
+      </div>
       <!-- Primary Cash Flow Chart -->
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
