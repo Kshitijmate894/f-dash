@@ -657,7 +657,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">Net Worth Over Time</span>
-          <span class="card-meta">from Monthly tab (networth column)</span>
+          <span class="card-meta">dynamic latest balance · live FX & gold</span>
         </div>
         <div class="canvas-wrap" style="height:260px;"><canvas id="nwOverTimeChart"></canvas></div>
       </div>
@@ -665,9 +665,9 @@
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Income Savings vs. Investment Returns (All-Time)</span>
-          <span class="card-meta">annual wealth growth breakdown</span>
+          <span class="card-meta">annual breakdown (all-time)</span>
         </div>
-        <div class="canvas-wrap" style="height:270px;"><canvas id="savingsVsReturnsChart"></canvas></div>
+        <div class="canvas-wrap" style="height:290px;"><canvas id="savingsVsReturnsChart"></canvas></div>
       </div>
 
       <div class="card" style="margin-top:16px;">
@@ -1296,6 +1296,17 @@ function computeDerived(){
   });
 }
 
+// Keep the latest month's estNetWorth & momPct synced with the live Balances sum (FX + Gold)
+function applyLiveNetWorthToLatestMonth(liveNW){
+  if(!computedMonths.length || liveNW <= 0) return;
+  const last = computedMonths[computedMonths.length - 1];
+  const prev = computedMonths[computedMonths.length - 2];
+  last.estNetWorth = liveNW;
+  if(prev && prev.estNetWorth > 0){
+    last.momPct = ((liveNW - prev.estNetWorth) / prev.estNetWorth) * 100;
+  }
+}
+
 function buildYearFilters(){
   const years = [...new Set(computedMonths.map(m=>m.year))].sort();
   const html =
@@ -1308,6 +1319,15 @@ function setYear(y){ activeYear = y; buildYearFilters(); renderAll(); }
 
 // ── Render Dashboard ──
 function renderAll(){
+  const { asOf, map: balMap } = getLatestBalancesMap();
+  const lastSnap = computedMonths.length ? computedMonths[computedMonths.length - 1].cumSnap : {};
+  const balSum = sum(db.accounts.map(a => getAccountValuation(a, balMap, lastSnap).current));
+  const lastM = computedMonths[computedMonths.length - 1];
+
+  latestNetWorth = balSum > 0 ? balSum : (lastM ? lastM.estNetWorth : 0);
+  // Sync latest month in Monthly Data, Annual Summary, and Charts with live FX & Gold valuation
+  applyLiveNetWorthToLatestMonth(latestNetWorth);
+
   const rows = activeYear==='all' ? computedMonths : computedMonths.filter(r=>r.year===activeYear);
   const totalInc = sum(rows.map(r=>r.tinc));
   const totalSpend = sum(rows.map(r=>r.spend));
@@ -1332,14 +1352,7 @@ function renderAll(){
   document.getElementById('kpiMom').textContent = momVals.length ? fmtPct(avgMom) : '—';
   document.getElementById('kpiMomSub').textContent = `${momVals.length} months tracked`;
 
-  const { asOf, map: balMap } = getLatestBalancesMap();
-  const lastSnap = computedMonths.length ? computedMonths[computedMonths.length - 1].cumSnap : {};
-  const balSum = sum(db.accounts.map(a => getAccountValuation(a, balMap, lastSnap).current));
-  const lastM = computedMonths[computedMonths.length - 1];
   const prevM = computedMonths[computedMonths.length - 2];
-
-  latestNetWorth = balSum > 0 ? balSum : (lastM ? lastM.estNetWorth : 0);
-
   document.getElementById('kpiTotalNW').textContent = fmt(latestNetWorth);
   if(lastM && prevM){
     const diff = latestNetWorth - prevM.estNetWorth;
@@ -1396,7 +1409,7 @@ function getAnnualRows(){
       year:y, inc, spend, saved,
       spendRate: inc>0 ? spend/inc*100 : 0,
       saveRate: inc>0 ? saved/inc*100 : 0,
-      endNW, invReturns, yoy
+      endNW, nwDelta, invReturns, yoy
     };
   });
 }
@@ -1495,22 +1508,114 @@ function renderCharts(rows, asOf, balMap){
     options:baseOpts
   });
 
+  // ── Income Savings vs. Investment Returns (All-Time) ──
   destroyChart('savRet');
   const annual = getAnnualRows();
   charts.savRet = new Chart(document.getElementById('savingsVsReturnsChart').getContext('2d'), {
-    type:'bar',
-    data:{
-      labels:annual.map(a=>a.year),
-      datasets:[
-        {label:'Income Saved', data:annual.map(a=>Math.round(a.saved)), backgroundColor:'rgba(56,189,248,0.75)', borderRadius:4},
-        {label:'Investment Returns / Gains', data:annual.map(a=>Math.round(a.invReturns)), backgroundColor:'rgba(16,185,129,0.75)', borderRadius:4}
+    type: 'bar',
+    data: {
+      labels: annual.map(a => a.year),
+      datasets: [
+        {
+          label: 'Income Savings',
+          data: annual.map(a => Math.round(a.saved)),
+          backgroundColor: 'rgba(96,165,250,0.85)',
+          borderColor: '#60a5fa',
+          borderWidth: 1,
+          borderRadius: 4,
+          order: 2
+        },
+        {
+          label: 'Investment Returns',
+          data: annual.map(a => Math.round(a.invReturns)),
+          backgroundColor: 'rgba(52,211,153,0.75)',
+          borderColor: '#34d399',
+          borderWidth: 1,
+          borderRadius: 4,
+          order: 2
+        },
+        {
+          type: 'line',
+          label: 'Total Change',
+          data: annual.map(a => Math.round(a.nwDelta)),
+          borderColor: '#a78bfa',
+          backgroundColor: '#a78bfa',
+          borderWidth: 2.5,
+          borderDash: [5, 5],
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#a78bfa',
+          pointBorderColor: '#0f172a',
+          pointBorderWidth: 2,
+          tension: 0.35,
+          fill: false,
+          order: 1
+        }
       ]
     },
-    options:{
-      ...baseOpts,
-      scales:{
-        x:{stacked:true, ticks:{color:tickC,font:{family:"'JetBrains Mono'",size:11}}, grid:{display:false}},
-        y:{stacked:true, ticks:{color:tickC,font:{family:"'JetBrains Mono'",size:10},callback:v=>'$'+Math.round(v/1000)+'k'}, grid:{color:gridC}}
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          align: 'end',
+          labels: {
+            color: '#94a3b8',
+            font: { family: "'JetBrains Mono'", size: 11 },
+            boxWidth: 10,
+            usePointStyle: true
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,0.96)',
+          borderColor: 'rgba(148,163,184,0.22)',
+          borderWidth: 1,
+          titleColor: '#f8fafc',
+          bodyColor: '#cbd5e1',
+          footerColor: '#94a3b8',
+          padding: 12,
+          cornerRadius: 8,
+          titleFont: { family: "'Inter'", weight: '700', size: 13 },
+          bodyFont: { family: "'JetBrains Mono'", size: 11 },
+          footerFont: { family: "'Inter'", size: 11 },
+          callbacks: {
+            title: items => `${items[0].label} — Annual Breakdown`,
+            label: ctx => {
+              const val = ctx.parsed.y;
+              const sign = val >= 0 ? '+' : '';
+              const names = {
+                'Total Change': 'Total NW Change',
+                'Income Savings': 'Income Savings',
+                'Investment Returns': 'Investment Returns'
+              };
+              return ` ${names[ctx.dataset.label] || ctx.dataset.label}:  ${sign}${fmt(val)}`;
+            },
+            footer: items => {
+              const idx = items[0].dataIndex;
+              const a = annual[idx];
+              const denom = Math.abs(a.saved) + Math.abs(a.invReturns);
+              if (!denom) return '';
+              const incPct = Math.round((Math.max(0, a.saved) / denom) * 100);
+              const invPct = Math.round((Math.max(0, a.invReturns) / denom) * 100);
+              return `Income ${incPct}%  ·  Investments ${invPct}%`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: tickC, font: { family: "'JetBrains Mono'", size: 11 } },
+          grid: { display: false }
+        },
+        y: {
+          ticks: {
+            color: tickC,
+            font: { family: "'JetBrains Mono'", size: 10 },
+            callback: v => (v < 0 ? '-' : '') + '$' + Math.abs(Math.round(v / 1000)) + 'k'
+          },
+          grid: { color: gridC }
+        }
       }
     }
   });
