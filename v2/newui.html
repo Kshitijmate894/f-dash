@@ -625,17 +625,17 @@
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Income</span><span class="kpi-pill green">IN</span></div>
           <div class="kpi-value pos" id="kpiIncomeTotal">—</div>
-          <div class="kpi-sub" id="kpiIncomeAvg">avg —/mo</div>
+          <div class="kpi-sub" id="kpiIncomeAvg">total —</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Spend</span><span class="kpi-pill red">OUT</span></div>
           <div class="kpi-value neg" id="kpiSpendTotal">—</div>
-          <div class="kpi-sub" id="kpiSpendAvg">avg —/mo · —%</div>
+          <div class="kpi-sub" id="kpiSpendAvg">total — · —%</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Saved</span><span class="kpi-pill purple">SAVE</span></div>
           <div class="kpi-value" style="color:var(--purple);" id="kpiSaveTotal">—</div>
-          <div class="kpi-sub" id="kpiSaveAvg">avg —/mo · —%</div>
+          <div class="kpi-sub" id="kpiSaveAvg">total — · —%</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Discrepancy</span><span class="kpi-pill amber">RECON</span></div>
@@ -931,7 +931,6 @@ function toast(msg, type=''){
   setTimeout(()=>el.remove(), 3400);
 }
 
-// Keep Overview and Balances rate inputs in sync
 function syncRates(which, val){
   if(which === 'fx'){
     const a = document.getElementById('fxRate');
@@ -1001,11 +1000,19 @@ function fmtTargetShort(v){
 function findAchievedDate(amt){
   for(const m of computedMonths){
     if(m.estNetWorth >= amt){
-      return `${m.month.slice(0,3)} ${m.year} (${fmt(m.estNetWorth)})`;
+      return { label: `${m.month.slice(0,3)} ${m.year}`, value: m.estNetWorth };
     }
   }
   const last = computedMonths[computedMonths.length - 1];
-  return last ? `${last.month.slice(0,3)} ${last.year}` : 'today';
+  return last
+    ? { label: `${last.month.slice(0,3)} ${last.year}`, value: last.estNetWorth }
+    : { label: 'latest', value: latestNetWorth };
+}
+function getLastAchievedAnchor(){
+  const last = computedMonths[computedMonths.length - 1];
+  return last
+    ? { year: Number(last.year), monthIdx: MONTH_ORDER.indexOf(last.month) }
+    : { year: new Date().getFullYear(), monthIdx: new Date().getMonth() };
 }
 function setGoalTarget(val, btn){
   goalTarget = val;
@@ -1039,11 +1046,11 @@ function renderGoalWidget(){
   document.getElementById('pmtNote').innerHTML =
     `Projection: <strong>annuity formula</strong>  ·  Base PMT = ${fmt(basePmt)}/mo (last 12mo avg)`;
 
-  const now = new Date();
+  const anchor = getLastAchievedAnchor();
   Object.entries(SCENARIOS).forEach(([key, cfg]) => {
     const pmt = basePmt * cfg.pmtMult + extra;
     const mo = monthsToTarget(nw, goalTarget, cfg.rate, pmt);
-    const d = new Date(now.getFullYear(), now.getMonth() + mo, 1);
+    const d = new Date(anchor.year, anchor.monthIdx + mo, 1);
     const dateStr = mo === 0 ? 'Achieved!' : d.toLocaleString('en-US', { month:'short', year:'numeric' });
     document.getElementById('scDate-' + key).textContent = dateStr;
     document.getElementById('scAway-' + key).textContent =
@@ -1062,14 +1069,15 @@ function handleGoalHover(e){
   const el = document.getElementById('hoverReadout');
 
   if(hoverAmt <= nw){
-    const dt = findAchievedDate(hoverAmt);
-    el.innerHTML = `${fmt(hoverAmt)} <span class="ach">✓ ${dt}</span>`;
+    const hit = findAchievedDate(hoverAmt);
+    el.innerHTML = `<span class="ach">✓ ${hit.label} · ${fmt(hit.value)}</span>`;
   } else {
     const cfg = SCENARIOS[selectedScenario];
     const extra = Number(document.getElementById('extraSaveSlider').value) || 0;
     const pmt = getBasePmt() * cfg.pmtMult + extra;
     const mo = monthsToTarget(nw, hoverAmt, cfg.rate, pmt);
-    const d = new Date(new Date().getFullYear(), new Date().getMonth() + mo, 1);
+    const anchor = getLastAchievedAnchor();
+    const d = new Date(anchor.year, anchor.monthIdx + mo, 1);
     const dateStr = d.toLocaleString('en-US', { month:'short', year:'numeric' });
     el.innerHTML = `${fmt(hoverAmt)} <span class="est">· est. ${dateStr} (${selectedScenario})</span>`;
   }
@@ -1079,7 +1087,7 @@ function resetGoalHover(){
   const last = computedMonths[computedMonths.length - 1];
   const label = last ? `${last.month.slice(0,3)} ${last.year}` : 'latest';
   document.getElementById('hoverReadout').innerHTML =
-    `${fmt(nw)} <span class="ach">✓ achieved (${label})</span>`;
+    `<span class="ach">✓ ${label} · ${fmt(nw)}</span>`;
 }
 
 // ── Live Market Rates ──
@@ -1304,17 +1312,20 @@ function renderAll(){
   const totalInc = sum(rows.map(r=>r.tinc));
   const totalSpend = sum(rows.map(r=>r.spend));
   const totalSave = sum(rows.map(r=>r.save));
+  const avgInc = avg(rows.map(r=>r.tinc));
+  const avgSpend = avg(rows.map(r=>r.spend));
+  const avgSave = avg(rows.map(r=>r.save));
   const spendRate = totalInc > 0 ? (totalSpend / totalInc * 100).toFixed(1) + '%' : '—';
   const saveRate  = totalInc > 0 ? (totalSave  / totalInc * 100).toFixed(1) + '%' : '—';
 
-  document.getElementById('kpiIncomeTotal').textContent = fmt(totalInc);
-  document.getElementById('kpiIncomeAvg').textContent   = `avg ${fmt(avg(rows.map(r=>r.tinc)))}/mo`;
+  document.getElementById('kpiIncomeTotal').textContent = `${fmt(avgInc)}/mo`;
+  document.getElementById('kpiIncomeAvg').textContent   = `total ${fmt(totalInc)}`;
 
-  document.getElementById('kpiSpendTotal').textContent  = fmt(totalSpend);
-  document.getElementById('kpiSpendAvg').textContent    = `avg ${fmt(avg(rows.map(r=>r.spend)))}/mo · ${spendRate}`;
+  document.getElementById('kpiSpendTotal').textContent  = `${fmt(avgSpend)}/mo`;
+  document.getElementById('kpiSpendAvg').textContent    = `total ${fmt(totalSpend)} · ${spendRate}`;
 
-  document.getElementById('kpiSaveTotal').textContent   = fmt(totalSave);
-  document.getElementById('kpiSaveAvg').textContent     = `avg ${fmt(avg(rows.map(r=>r.save)))}/mo · ${saveRate}`;
+  document.getElementById('kpiSaveTotal').textContent   = `${fmt(avgSave)}/mo`;
+  document.getElementById('kpiSaveAvg').textContent     = `total ${fmt(totalSave)} · ${saveRate}`;
 
   const momVals = rows.map(r=>r.momPct).filter(v=>v!=null && isFinite(v));
   const avgMom = momVals.length ? avg(momVals) : 0;
