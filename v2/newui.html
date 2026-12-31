@@ -295,6 +295,51 @@
   .kpi-value{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;}
   .kpi-sub{font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:4px;line-height:1.35;}
 
+  /* ── Wonder Stock Equity Section ── */
+  .eq-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  .eq-box{
+    background:rgba(16,20,29,0.75);border:1px solid var(--border);
+    border-radius:12px;padding:14px 16px;
+  }
+  .eq-box-lbl{font-family:var(--mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);}
+  .eq-box-val{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;}
+  .eq-box-sub{font-family:var(--mono);font-size:11px;color:var(--muted2);margin-top:4px;}
+
+  .eq-bars-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+  .eq-bar-card{background:rgba(8,10,15,0.45);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+  .eq-bar-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;margin-bottom:8px;}
+  .eq-bar-track{height:10px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;display:flex;}
+  .eq-bar-vested{height:100%;transition:width 0.35s ease;}
+  .eq-bar-foot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted2);margin-top:6px;}
+
+  .grant-list{display:flex;flex-direction:column;gap:8px;}
+  details.grant-item{
+    background:rgba(22,27,36,0.72);border:1px solid var(--border);
+    border-radius:10px;overflow:hidden;transition:border-color 0.15s;
+  }
+  details.grant-item[open]{border-color:var(--border-strong);background:rgba(24,30,43,0.92);}
+  details.grant-item summary{
+    list-style:none;cursor:pointer;padding:12px 14px;
+    display:grid;grid-template-columns:1.2fr 0.9fr 1fr 1fr auto;gap:10px;align-items:center;
+    font-family:var(--mono);font-size:12px;
+  }
+  details.grant-item summary::-webkit-details-marker{display:none;}
+  .grant-badge{
+    display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;
+  }
+  .grant-badge.vested{background:var(--green-soft);color:var(--green);}
+  .grant-badge.vesting{background:var(--blue-soft);color:var(--blue);}
+  .grant-badge.type-iso{background:var(--purple-soft);color:var(--purple);margin-left:6px;}
+  .grant-badge.type-rsu{background:var(--amber-soft);color:var(--amber);margin-left:6px;}
+  .grant-body{
+    padding:12px 16px 14px;border-top:1px dashed var(--border);
+    font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.7;
+    background:rgba(8,10,15,0.45);
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;
+  }
+  .grant-detail-lbl{font-size:9px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted2);}
+  .grant-detail-val{color:var(--text);font-size:12px;margin-top:2px;}
+
   .charts-two{display:grid;grid-template-columns:1.2fr 0.8fr;gap:16px;margin-top:16px;}
   .alloc-grid{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start;}
   .canvas-wrap{position:relative;width:100%;}
@@ -401,6 +446,8 @@
   body.privacy-mode .hover-readout,
   body.privacy-mode .kpi-value,
   body.privacy-mode .kpi-sub,
+  body.privacy-mode .eq-box-val,
+  body.privacy-mode .eq-box-sub,
   body.privacy-mode .preview-val,
   body.privacy-mode .recon-num,
   body.privacy-mode tbody td:not(.left){
@@ -449,10 +496,12 @@
 
   @media(max-width:1280px){
     .kpi-grid{grid-template-columns:repeat(3,1fr);}
+    .eq-summary-grid{grid-template-columns:repeat(2,1fr);}
   }
   @media(max-width:980px){
-    .charts-two,.preview-strip,.alloc-grid,.sc-grid{grid-template-columns:1fr;}
+    .charts-two,.preview-strip,.alloc-grid,.sc-grid,.eq-bars-grid{grid-template-columns:1fr;}
     .kpi-grid{grid-template-columns:1fr 1fr;}
+    details.grant-item summary{grid-template-columns:1fr 1fr;}
   }
   @media(max-width:760px){
     .app-shell{flex-direction:column;}
@@ -681,7 +730,7 @@
       <div class="card" style="margin-top:16px;">
         <div class="card-header">
           <span class="card-title">Cumulative Invested by Account</span>
-          <span class="card-meta">net of withdrawals</span>
+          <span class="card-meta">net of withdrawals · sorted by value</span>
         </div>
         <div class="canvas-wrap" style="height:290px;"><canvas id="accountChart"></canvas></div>
       </div>
@@ -718,6 +767,26 @@
               <tbody id="allocTableBody"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- ═══ WONDER STOCK (ISOs & RSUs) ═══ -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Wonder Stock · Company Equity (ISOs & RSUs)</span>
+            <span class="card-meta" style="margin-left:10px;color:var(--amber);">excluded from Net Worth</span>
+          </div>
+          <div class="table-controls">
+            <label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+              FMV ($/share)
+              <input type="number" step="0.01" id="wonderFmv" value="10.00" oninput="onFmvChange(this.value)"
+                style="width:82px;background:rgba(8,10,15,0.6);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:4px 8px;font-family:var(--mono);font-size:12px;" />
+            </label>
+          </div>
+        </div>
+        <div id="wonderEquityBody">
+          <div class="card-meta">Sync backend (with updated Code.gs) to load data from the "Wonder stock" tab…</div>
         </div>
       </div>
 
@@ -759,7 +828,7 @@
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Accounts Total by Year</span>
-          <span class="card-meta">computed from AccountFlows</span>
+          <span class="card-meta">computed from AccountFlows · sorted by allocation %</span>
         </div>
         <div class="table-scroll">
           <table>
@@ -772,7 +841,7 @@
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Tax Withdrawals</span>
-          <span class="card-meta">computed from TaxWithdrawals</span>
+          <span class="card-meta">computed from TaxWithdrawals · sorted by allocation %</span>
         </div>
         <div class="table-scroll">
           <table>
@@ -925,6 +994,7 @@
 
 <script>
 const STORE_KEY = 'f_dash_apps_script_creds';
+const FMV_STORE_KEY = 'f_dash_wonder_fmv';
 const MONTH_ORDER = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const COLORS = ['#10b981','#38bdf8','#a78bfa','#f59e0b','#f43f5e','#2dd4bf','#60a5fa','#fb923c','#c084fc','#4ade80','#e879f9','#facc15','#34d399','#818cf8'];
 const GOLD_GRAMS = 5;
@@ -932,7 +1002,7 @@ const GOLD_INITIAL_USD = 661;
 const DEFAULT_FX = 92.86;
 const DEFAULT_GOLD_G = 116.92;
 
-let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [] };
+let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [], wonderStock: [] };
 let computedMonths = [];
 let activeYear = String(new Date().getFullYear());
 let latestNetWorth = 0;
@@ -947,6 +1017,7 @@ const SCENARIOS = {
 };
 
 const fmt = n => isNaN(n) ? '—' : (n < 0 ? '-' : '') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
+const fmtNum = n => isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US');
 const fmtINR = n => isNaN(n) ? '—' : (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
 const fmtPct = n => (isNaN(n) || !isFinite(n)) ? '—' : (n > 0 ? '+' : '') + n.toFixed(2) + '%';
 const sum = arr => arr.reduce((a,b)=>a+b,0);
@@ -986,6 +1057,11 @@ function syncRates(which, val){
   renderDynamicForms();
 }
 
+function onFmvChange(val){
+  try { localStorage.setItem(FMV_STORE_KEY, val); } catch(e){}
+  renderWonderStock();
+}
+
 // ── Password Gate ──
 const PW_CORRECT = 'f-dash894';
 function checkPassword(){
@@ -1017,6 +1093,16 @@ function toggleSetup(){
 function togglePrivacy(){
   const on = document.body.classList.toggle('privacy-mode');
   document.getElementById('privacyBtn').classList.toggle('active', on);
+}
+
+// ── Sorting Helper: Investment Accounts by Allocation % Descending ──
+function getSortedInvAccounts(balMap, lastSnap){
+  const inv = db.accounts.filter(a => a.type === 'investment');
+  return [...inv].sort((a, b) => {
+    const valA = getAccountValuation(a, balMap, lastSnap).current;
+    const valB = getAccountValuation(b, balMap, lastSnap).current;
+    return valB - valA;
+  });
 }
 
 // ── Goal Widget ──
@@ -1181,6 +1267,14 @@ function loadSaved(){
   document.getElementById('mMonth').value = MONTH_ORDER[now.getMonth()];
   document.getElementById('taxYear').value = now.getFullYear();
   document.getElementById('balAsOf').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+
+  try {
+    const savedFmv = localStorage.getItem(FMV_STORE_KEY);
+    if(savedFmv && document.getElementById('wonderFmv')){
+      document.getElementById('wonderFmv').value = savedFmv;
+    }
+  } catch(e){}
+
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if(!raw){
@@ -1349,9 +1443,9 @@ function applyLiveNetWorthToLatestMonth(liveNW){
 }
 
 function buildYearFilters(){
-  const years = [...new Set(computedMonths.map(m=>m.year))].sort();
+  const years = [...new Set(computedMonths.map(m=>m.year))].sort().reverse();
   if(activeYear !== 'all' && !years.includes(activeYear)){
-    activeYear = years.length ? years[years.length - 1] : 'all';
+    activeYear = years.length ? years[0] : 'all';
   }
   const html =
     `<button class="seg-btn${activeYear==='all'?' active':''}" onclick="setYear('all')">All</button>` +
@@ -1432,12 +1526,163 @@ function renderAll(){
     </div>
   `;
 
+  renderWonderStock();
   renderAnnualSummary();
   renderAveragesPerYear();
-  renderAccountsByYear();
-  renderTaxTable();
-  renderLedger();
-  renderCharts(rows, asOf, balMap);
+  renderAccountsByYear(balMap, lastSnap);
+  renderTaxTable(balMap, lastSnap);
+  renderLedger(balMap, lastSnap);
+  renderCharts(rows, asOf, balMap, lastSnap);
+}
+
+// ── Wonder Stock (ISOs & RSUs) Section ──
+function renderWonderStock(){
+  const container = document.getElementById('wonderEquityBody');
+  if(!container) return;
+
+  const grants = db.wonderStock || [];
+  if(!grants.length){
+    container.innerHTML = `<div class="card-meta">No grants found in the "Wonder stock" tab. Make sure <code>Code.gs</code> includes <code>wonderStock: getSheetObjects_(ss, 'Wonder stock')</code> and is redeployed as a New version.</div>`;
+    return;
+  }
+
+  const fmv = Math.max(0, parseFloat(document.getElementById('wonderFmv')?.value) || 0);
+
+  const normalized = grants.map(g => {
+    const typeRaw = String(g.type || '').trim().toUpperCase();
+    const isIso = typeRaw.includes('ISO') || typeRaw.includes('OPT');
+    const total = parseSheetNum(g.total_shares) || 0;
+    const vested = parseSheetNum(g.vested_shares) || 0;
+    const pending = Math.max(0, total - vested);
+    const strike = parseSheetNum(g.strike_price) || 0;
+    const spread = isIso ? Math.max(0, fmv - strike) : fmv;
+    const vestedVal = vested * spread;
+    const pendingVal = pending * spread;
+    const vestedPct = total > 0 ? (vested / total) * 100 : 0;
+    return {
+      grant_id: String(g.grant_id || '—'),
+      type: isIso ? 'ISO' : 'RSU',
+      isIso,
+      issued_date: g.issued_date ? String(g.issued_date).slice(0, 10) : '—',
+      total,
+      vested,
+      pending,
+      strike,
+      vestedVal,
+      pendingVal,
+      vestedPct,
+      vesting_schedule: String(g.vesting_schedule || '—'),
+      vested_date: g.vested_date ? String(g.vested_date).slice(0, 10) : '—'
+    };
+  });
+
+  const isos = normalized.filter(x => x.isIso);
+  const rsus = normalized.filter(x => !x.isIso);
+
+  const isoTotal = sum(isos.map(x => x.total));
+  const isoVested = sum(isos.map(x => x.vested));
+  const isoPending = Math.max(0, isoTotal - isoVested);
+  const isoVestedPct = isoTotal > 0 ? (isoVested / isoTotal) * 100 : 0;
+  const isoVestedVal = sum(isos.map(x => x.vestedVal));
+
+  const rsuTotal = sum(rsus.map(x => x.total));
+  const rsuVested = sum(rsus.map(x => x.vested));
+  const rsuPending = Math.max(0, rsuTotal - rsuVested);
+  const rsuVestedPct = rsuTotal > 0 ? (rsuVested / rsuTotal) * 100 : 0;
+  const rsuVestedVal = sum(rsus.map(x => x.vestedVal));
+
+  const allTotal = isoTotal + rsuTotal;
+  const allVested = isoVested + rsuVested;
+  const allPendingVal = sum(normalized.map(x => x.pendingVal));
+
+  // Sort grants: vested value descending, then total shares descending
+  const sortedGrants = [...normalized].sort((a, b) => {
+    if(b.vestedVal !== a.vestedVal) return b.vestedVal - a.vestedVal;
+    return b.total - a.total;
+  });
+
+  container.innerHTML = `
+    <div class="eq-summary-grid">
+      <div class="eq-box">
+        <div class="eq-box-lbl">Vested ISOs Value</div>
+        <div class="eq-box-val" style="color:var(--purple);">${fmt(isoVestedVal)}</div>
+        <div class="eq-box-sub">${fmtNum(isoVested)} / ${fmtNum(isoTotal)} vested (${isoVestedPct.toFixed(1)}%)</div>
+      </div>
+      <div class="eq-box">
+        <div class="eq-box-lbl">Vested RSUs Value</div>
+        <div class="eq-box-val" style="color:var(--amber);">${fmt(rsuVestedVal)}</div>
+        <div class="eq-box-sub">${fmtNum(rsuVested)} / ${fmtNum(rsuTotal)} vested (${rsuVestedPct.toFixed(1)}%)</div>
+      </div>
+      <div class="eq-box">
+        <div class="eq-box-lbl">Total Vested Value</div>
+        <div class="eq-box-val pos">${fmt(isoVestedVal + rsuVestedVal)}</div>
+        <div class="eq-box-sub">${fmtNum(allVested)} of ${fmtNum(allTotal)} shares vested</div>
+      </div>
+      <div class="eq-box">
+        <div class="eq-box-lbl">Unvested (Pending) Value</div>
+        <div class="eq-box-val blu">${fmt(allPendingVal)}</div>
+        <div class="eq-box-sub">at $${fmv.toFixed(2)} FMV (excl. from NW)</div>
+      </div>
+    </div>
+
+    <div class="eq-bars-grid">
+      <div class="eq-bar-card">
+        <div class="eq-bar-head">
+          <span style="color:var(--purple);font-weight:600;">ISOs Vested vs Pending</span>
+          <span>${isoVestedPct.toFixed(1)}% Vested · ${(100 - isoVestedPct).toFixed(1)}% Pending</span>
+        </div>
+        <div class="eq-bar-track">
+          <div class="eq-bar-vested" style="width:${isoVestedPct.toFixed(1)}%;background:linear-gradient(90deg,#a78bfa,#8b5cf6);"></div>
+        </div>
+        <div class="eq-bar-foot">
+          <span>Vested: ${fmtNum(isoVested)}</span>
+          <span>Pending: ${fmtNum(isoPending)}</span>
+        </div>
+      </div>
+      <div class="eq-bar-card">
+        <div class="eq-bar-head">
+          <span style="color:var(--amber);font-weight:600;">RSUs Vested vs Pending</span>
+          <span>${rsuVestedPct.toFixed(1)}% Vested · ${(100 - rsuVestedPct).toFixed(1)}% Pending</span>
+        </div>
+        <div class="eq-bar-track">
+          <div class="eq-bar-vested" style="width:${rsuVestedPct.toFixed(1)}%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>
+        </div>
+        <div class="eq-bar-foot">
+          <span>Vested: ${fmtNum(rsuVested)}</span>
+          <span>Pending: ${fmtNum(rsuPending)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grant-list">
+      ${sortedGrants.map(g => {
+        const isFull = g.total > 0 && g.vested >= g.total;
+        return `
+          <details class="grant-item">
+            <summary>
+              <div>
+                <strong>${esc(g.grant_id)}</strong>
+                <span class="grant-badge ${g.isIso ? 'type-iso' : 'type-rsu'}">${g.type}</span>
+              </div>
+              <div>
+                <span class="grant-badge ${isFull ? 'vested' : 'vesting'}">${isFull ? 'Fully Vested' : g.vestedPct.toFixed(0) + '% Vested'}</span>
+              </div>
+              <div style="color:var(--muted);">${fmtNum(g.vested)} / ${fmtNum(g.total)} sh</div>
+              <div class="${g.vestedVal > 0 ? 'pos' : 'amt'}" style="font-weight:600;text-align:right;">${fmt(g.vestedVal)}</div>
+              <div style="color:var(--muted2);font-size:11px;text-align:right;">▾ Schedule</div>
+            </summary>
+            <div class="grant-body">
+              <div><div class="grant-detail-lbl">Issued Date</div><div class="grant-detail-val">${esc(g.issued_date)}</div></div>
+              <div><div class="grant-detail-lbl">Strike Price</div><div class="grant-detail-val">${g.isIso ? '$' + g.strike.toFixed(2) : 'N/A (RSU)'}</div></div>
+              <div><div class="grant-detail-lbl">Pending Shares</div><div class="grant-detail-val">${fmtNum(g.pending)} (${(100 - g.vestedPct).toFixed(1)}%)</div></div>
+              <div><div class="grant-detail-lbl">Vested / Target Date</div><div class="grant-detail-val">${esc(g.vested_date)}</div></div>
+              <div style="grid-column:1/-1;"><div class="grant-detail-lbl">Vesting Schedule</div><div class="grant-detail-val">${esc(g.vesting_schedule)}</div></div>
+            </div>
+          </details>
+        `;
+      }).join('')}
+    </div>
+  `;
 }
 
 // ── Annual Summary Table ──
@@ -1525,13 +1770,13 @@ function renderAveragesPerYear(){
   }).join('');
 }
 
-// ── Accounts Total by Year Table ──
-function renderAccountsByYear(){
+// ── Accounts Total by Year Table (Sorted by Allocation % Desc, Years Desc) ──
+function renderAccountsByYear(balMap, lastSnap){
   const headEl = document.getElementById('accountsByYearHead');
   const bodyEl = document.getElementById('accountsByYearBody');
   if(!headEl || !bodyEl) return;
 
-  const invAccounts = db.accounts.filter(a => a.type === 'investment');
+  const invAccounts = getSortedInvAccounts(balMap, lastSnap);
   headEl.innerHTML = `<tr>
     <th class="left">Year</th>
     ${invAccounts.map(a => `<th>${esc(a.name)}</th>`).join('')}
@@ -1582,26 +1827,36 @@ function renderAccountsByYear(){
   bodyEl.innerHTML = rowsHtml + totalRowHtml;
 }
 
-// ── Tax Withdrawals Table (Years × Accounts matrix) ──
-function renderTaxTable(){
+// ── Tax Withdrawals Table (Sorted by Allocation % Desc, Years Desc) ──
+function renderTaxTable(balMap, lastSnap){
   const headEl = document.getElementById('taxTableHead');
   const bodyEl = document.getElementById('taxTableBody');
   if(!headEl || !bodyEl) return;
 
-  const baseLabels = ['HYSA', 'RBHD', 'CB', 'FDLTY', 'ROTH', 'HSA', 'T-BILL', 'Misc'];
-  const rows = db.taxWithdrawals || [];
+  const invSorted = getSortedInvAccounts(balMap, lastSnap);
+  const labelToVal = {};
+  invSorted.forEach(a => {
+    const v = getAccountValuation(a, balMap, lastSnap).current;
+    labelToVal[a.name.toLowerCase()] = v;
+    labelToVal[a.id.toLowerCase()] = v;
+  });
 
-  // Include base account columns in order, plus any extra labels logged in the sheet
+  const baseLabels = ['RBHD', 'HYSA', 'ROTH', 'FDLTY', 'HSA', 'CB', 'T-BILL', 'Misc'];
+  const rows = db.taxWithdrawals || [];
   const extraLabels = [...new Set(
     rows.map(r => String(r.label || '').trim()).filter(l => l && !baseLabels.includes(l))
   )];
-  const cols = [...baseLabels, ...extraLabels];
+  const cols = [...baseLabels, ...extraLabels].sort((a, b) => {
+    const va = labelToVal[a.toLowerCase()] ?? -1;
+    const vb = labelToVal[b.toLowerCase()] ?? -1;
+    if(vb !== va) return vb - va;
+    return baseLabels.indexOf(a) - baseLabels.indexOf(b);
+  });
 
-  // Build years from both Monthly data and TaxWithdrawals
   const years = [...new Set([
     ...computedMonths.map(m => String(m.year)),
     ...rows.map(r => String(r.year))
-  ])].filter(Boolean).sort(); // oldest to newest like your screenshot (use .reverse() for newest first)
+  ])].filter(Boolean).sort().reverse();
 
   headEl.innerHTML = `<tr>
     <th class="left">Year</th>
@@ -1658,8 +1913,8 @@ function renderTaxTable(){
 }
 
 // ── Full Monthly Data Table ──
-function renderLedger(){
-  const invAccounts = db.accounts.filter(a=>a.type==='investment');
+function renderLedger(balMap, lastSnap){
+  const invAccounts = getSortedInvAccounts(balMap, lastSnap);
   document.getElementById('monthlyHead').innerHTML = `<tr>
     <th class="left">Year</th>
     <th class="left">Month</th>
@@ -1700,7 +1955,7 @@ function renderLedger(){
 }
 
 // ── Charts ──
-function renderCharts(rows, asOf, balMap){
+function renderCharts(rows, asOf, balMap, lastSnap){
   const labels = rows.map(r=>r.month.slice(0,3)+" '"+r.year.slice(2));
   const tickC = '#64748b', gridC = 'rgba(148,163,184,0.08)';
   const baseOpts = {
@@ -1721,6 +1976,7 @@ function renderCharts(rows, asOf, balMap){
     }
   };
 
+  // Net Worth Over Time (no legend toggle)
   destroyChart('nwTime');
   const nwCtx = document.getElementById('nwOverTimeChart').getContext('2d');
   const gNW = nwCtx.createLinearGradient(0,0,0,260);
@@ -1732,10 +1988,16 @@ function renderCharts(rows, asOf, balMap){
       borderColor:'#a78bfa', backgroundColor:gNW, fill:true,
       borderWidth:2.2, tension:0.35, pointRadius:0, pointHoverRadius:4
     }]},
-    options:baseOpts
+    options:{
+      ...baseOpts,
+      plugins:{
+        ...baseOpts.plugins,
+        legend:{ display:false }
+      }
+    }
   });
 
-  // ── Income Savings vs. Investment Returns (All-Time) ──
+  // Income Savings vs. Investment Returns (All-Time)
   destroyChart('savRet');
   const annual = getAnnualRows();
   charts.savRet = new Chart(document.getElementById('savingsVsReturnsChart').getContext('2d'), {
@@ -1847,6 +2109,7 @@ function renderCharts(rows, asOf, balMap){
     }
   });
 
+  // Cash Flow Trend
   destroyChart('inc');
   const incCtx = document.getElementById('incomeChart').getContext('2d');
   const gGreen = incCtx.createLinearGradient(0,0,0,260);
@@ -1863,8 +2126,9 @@ function renderCharts(rows, asOf, balMap){
     options:baseOpts
   });
 
+  // Cumulative Invested by Account (sorted by allocation % desc + tooltip sorted desc)
   destroyChart('acct');
-  const invAccounts = db.accounts.filter(a=>a.type==='investment');
+  const invAccounts = getSortedInvAccounts(balMap, lastSnap);
   charts.acct = new Chart(document.getElementById('accountChart').getContext('2d'), {
     type:'line',
     data:{
@@ -1874,13 +2138,23 @@ function renderCharts(rows, asOf, balMap){
         borderColor:COLORS[i%COLORS.length], borderWidth:1.8, pointRadius:0, pointHoverRadius:4, tension:0.3
       }))
     },
-    options:{...baseOpts, scales:{x:baseOpts.scales.x, y:{...baseOpts.scales.y, grace:'4%'}}}
+    options:{
+      ...baseOpts,
+      plugins:{
+        ...baseOpts.plugins,
+        tooltip:{
+          ...baseOpts.plugins.tooltip,
+          itemSort:(a,b) => b.parsed.y - a.parsed.y
+        }
+      },
+      scales:{x:baseOpts.scales.x, y:{...baseOpts.scales.y, grace:'4%'}}
+    }
   });
 
+  // Portfolio Allocation Donut & Table (sorted descending by value / %)
   destroyChart('donut');
   document.getElementById('donutMeta').textContent = `as of ${asOf} · all accounts`;
   const fx = parseFloat(document.getElementById('fxRate').value) || DEFAULT_FX;
-  const lastSnap = computedMonths.length ? computedMonths[computedMonths.length-1].cumSnap : {};
 
   const items = db.accounts.map((a, i) => {
     const { initial, current } = getAccountValuation(a, balMap, lastSnap);
