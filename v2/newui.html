@@ -312,33 +312,13 @@
   .eq-bar-vested{height:100%;transition:width 0.35s ease;}
   .eq-bar-foot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted2);margin-top:6px;}
 
-  .grant-list{display:flex;flex-direction:column;gap:8px;}
-  details.grant-item{
-    background:rgba(22,27,36,0.72);border:1px solid var(--border);
-    border-radius:10px;overflow:hidden;transition:border-color 0.15s;
-  }
-  details.grant-item[open]{border-color:var(--border-strong);background:rgba(24,30,43,0.92);}
-  details.grant-item summary{
-    list-style:none;cursor:pointer;padding:12px 14px;
-    display:grid;grid-template-columns:1.2fr 0.9fr 1fr 1fr auto;gap:10px;align-items:center;
-    font-family:var(--mono);font-size:12px;
-  }
-  details.grant-item summary::-webkit-details-marker{display:none;}
   .grant-badge{
     display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;
   }
   .grant-badge.vested{background:var(--green-soft);color:var(--green);}
   .grant-badge.vesting{background:var(--blue-soft);color:var(--blue);}
-  .grant-badge.type-iso{background:var(--purple-soft);color:var(--purple);margin-left:6px;}
-  .grant-badge.type-rsu{background:var(--amber-soft);color:var(--amber);margin-left:6px;}
-  .grant-body{
-    padding:12px 16px 14px;border-top:1px dashed var(--border);
-    font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.7;
-    background:rgba(8,10,15,0.45);
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;
-  }
-  .grant-detail-lbl{font-size:9px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted2);}
-  .grant-detail-val{color:var(--text);font-size:12px;margin-top:2px;}
+  .grant-badge.type-iso{background:var(--purple-soft);color:var(--purple);}
+  .grant-badge.type-rsu{background:var(--amber-soft);color:var(--amber);}
 
   .charts-two{display:grid;grid-template-columns:1.2fr 0.8fr;gap:16px;margin-top:16px;}
   .alloc-grid{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start;}
@@ -501,7 +481,6 @@
   @media(max-width:980px){
     .charts-two,.preview-strip,.alloc-grid,.sc-grid,.eq-bars-grid{grid-template-columns:1fr;}
     .kpi-grid{grid-template-columns:1fr 1fr;}
-    details.grant-item summary{grid-template-columns:1fr 1fr;}
   }
   @media(max-width:760px){
     .app-shell{flex-direction:column;}
@@ -1534,20 +1513,33 @@ function renderAll(){
   renderWonderStock();
 }
 
-// ── Wonder Stock (ISOs & RSUs) — Grouped by grant_id (no duplicate rows) ──
+// ── Wonder Stock (ISOs & RSUs) — Date-Driven Auto-Vesting, Flat List (No Dropdowns) ──
 function renderWonderStock(){
   const container = document.getElementById('wonderEquityBody');
   if(!container) return;
 
   const rawRows = db.wonderStock || [];
   if(!rawRows.length){
-    container.innerHTML = `<div class="card-meta">No grants found in the "Wonder stock" tab. Make sure <code>Code.gs</code> includes <code>wonderStock: getSheetObjects_(ss, 'Wonder stock')</code> and is redeployed as a New version.</div>`;
+    container.innerHTML = `<div class="card-meta">No grants found in the "Wonder stock" tab.</div>`;
     return;
   }
 
   const fmv = Math.max(0, parseFloat(document.getElementById('wonderFmv')?.value) || 0);
 
-  // Group all rows by grant_id so repeated total_shares / strike_price rows collapse into 1 card per grant
+  // Today's date as YYYY-MM-DD (local time)
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+
+  function toIsoDate(val){
+    if(!val) return '';
+    const s = String(val).trim();
+    if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const d = new Date(s);
+    if(isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  // Group all rows by grant_id
   const byGrant = {};
   rawRows.forEach(g => {
     const id = String(g.grant_id || '').trim();
@@ -1561,48 +1553,44 @@ function renderWonderStock(){
     const typeRaw = String(first.type || '').trim().toUpperCase();
     const isIso = typeRaw.includes('ISO') || typeRaw.includes('OPT');
 
-    // total_shares & strike_price are repeated per row for each security — read once (max/first valid)
+    // total_shares & strike_price are repeated per row for each security — read once
     const total = Math.max(...rows.map(r => parseSheetNum(r.total_shares) || 0));
     const strike = parseSheetNum(first.strike_price) || 0;
 
-    // If vested_shares varies across tranche rows, sum them; if identical/repeated on every row, take unique value
-    const vestedVals = rows.map(r => parseSheetNum(r.vested_shares) || 0);
-    const nonZeroVested = vestedVals.filter(v => v > 0);
-    const allSame = nonZeroVested.length > 0 && nonZeroVested.every(v => v === nonZeroVested[0]);
-    const vestedSum = sum(vestedVals);
-    const vested = allSame
-      ? nonZeroVested[0]
-      : (vestedSum > total ? Math.max(...vestedVals) : vestedSum);
+    // Auto-calculate vested qty ONLY from rows where vested_date <= today
+    let vested = 0;
+    let futureQty = 0;
+    rows.forEach(r => {
+      const qty = parseSheetNum(r.vested_shares) || 0;
+      const vDate = toIsoDate(r.vested_date);
+      if(vDate && vDate <= todayStr){
+        vested += qty;
+      } else {
+        futureQty += qty;
+      }
+    });
 
+    // Guard against exceeding total_shares
+    vested = Math.min(total, vested);
     const pending = Math.max(0, total - vested);
     const spread = isIso ? Math.max(0, fmv - strike) : fmv;
     const vestedVal = vested * spread;
     const pendingVal = pending * spread;
     const vestedPct = total > 0 ? Math.min(100, (vested / total) * 100) : 0;
 
-    const schedules = rows
-      .map(r => ({
-        date: r.vested_date ? String(r.vested_date).slice(0, 10) : '—',
-        schedule: String(r.vesting_schedule || '—'),
-        vested_shares: parseSheetNum(r.vested_shares) || 0
-      }));
-
-    const uniqueSchedules = [...new Set(schedules.map(s => s.schedule).filter(s => s && s !== '—'))];
-
     return {
       grant_id,
       type: isIso ? 'ISO' : 'RSU',
       isIso,
-      issued_date: first.issued_date ? String(first.issued_date).slice(0, 10) : '—',
+      issued_date: toIsoDate(first.issued_date) || '—',
       total,
       vested,
       pending,
+      futureQty,
       strike,
       vestedVal,
       pendingVal,
-      vestedPct,
-      uniqueSchedules,
-      schedules
+      vestedPct
     };
   });
 
@@ -1645,7 +1633,7 @@ function renderWonderStock(){
       <div class="eq-box">
         <div class="eq-box-lbl">Total Vested Value</div>
         <div class="eq-box-val pos">${fmt(isoVestedVal + rsuVestedVal)}</div>
-        <div class="eq-box-sub">${fmtNum(allVested)} of ${fmtNum(allTotal)} shares vested</div>
+        <div class="eq-box-sub">${fmtNum(allVested)} of ${fmtNum(allTotal)} shares vested (as of ${todayStr})</div>
       </div>
       <div class="eq-box">
         <div class="eq-box-lbl">Unvested (Pending) Value</div>
@@ -1683,43 +1671,40 @@ function renderWonderStock(){
       </div>
     </div>
 
-    <div class="grant-list">
-      ${sortedGrants.map(g => {
-        const isFull = g.total > 0 && g.vested >= g.total;
-        const scheduleText = g.uniqueSchedules.length ? g.uniqueSchedules.join(' · ') : '—';
-        const tranchesHtml = g.schedules.length > 1
-          ? `<div style="grid-column:1/-1;margin-top:4px;">
-              <div class="grant-detail-lbl">Vesting Tranches (${g.schedules.length})</div>
-              <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;">
-                ${g.schedules.map(s => `<span style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;color:var(--text);">${esc(s.date)} · ${fmtNum(s.vested_shares)} sh</span>`).join('')}
-              </div>
-            </div>`
-          : `<div><div class="grant-detail-lbl">Vested / Target Date</div><div class="grant-detail-val">${esc(g.schedules[0]?.date || '—')}</div></div>`;
-
-        return `
-          <details class="grant-item">
-            <summary>
-              <div>
-                <strong>${esc(g.grant_id)}</strong>
-                <span class="grant-badge ${g.isIso ? 'type-iso' : 'type-rsu'}">${g.type}</span>
-              </div>
-              <div>
-                <span class="grant-badge ${isFull ? 'vested' : 'vesting'}">${isFull ? 'Fully Vested' : g.vestedPct.toFixed(0) + '% Vested'}</span>
-              </div>
-              <div style="color:var(--muted);">${fmtNum(g.vested)} / ${fmtNum(g.total)} sh</div>
-              <div class="${g.vestedVal > 0 ? 'pos' : 'amt'}" style="font-weight:600;text-align:right;">${fmt(g.vestedVal)}</div>
-              <div style="color:var(--muted2);font-size:11px;text-align:right;">▾ Schedule</div>
-            </summary>
-            <div class="grant-body">
-              <div><div class="grant-detail-lbl">Issued Date</div><div class="grant-detail-val">${esc(g.issued_date)}</div></div>
-              <div><div class="grant-detail-lbl">Strike Price</div><div class="grant-detail-val">${g.isIso ? '$' + g.strike.toFixed(2) : 'N/A (RSU)'}</div></div>
-              <div><div class="grant-detail-lbl">Pending Shares</div><div class="grant-detail-val">${fmtNum(g.pending)} (${(100 - g.vestedPct).toFixed(1)}%)</div></div>
-              ${tranchesHtml}
-              <div style="grid-column:1/-1;"><div class="grant-detail-lbl">Vesting Schedule</div><div class="grant-detail-val">${esc(scheduleText)}</div></div>
-            </div>
-          </details>
-        `;
-      }).join('')}
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">Grant ID</th>
+            <th class="left">Type</th>
+            <th class="left">Issued</th>
+            <th>Strike</th>
+            <th>Vested</th>
+            <th>Pending</th>
+            <th>Total</th>
+            <th>% Vested</th>
+            <th>Vested Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sortedGrants.map(g => {
+            const isFull = g.total > 0 && g.vested >= g.total;
+            return `
+              <tr>
+                <td class="left" style="font-weight:600;">${esc(g.grant_id)}</td>
+                <td class="left"><span class="grant-badge ${g.isIso ? 'type-iso' : 'type-rsu'}">${g.type}</span></td>
+                <td class="left" style="color:var(--muted);">${esc(g.issued_date)}</td>
+                <td class="amt">${g.isIso ? '$' + g.strike.toFixed(2) : '—'}</td>
+                <td class="pos">${fmtNum(g.vested)}</td>
+                <td style="color:var(--muted);">${fmtNum(g.pending)}</td>
+                <td class="amt">${fmtNum(g.total)}</td>
+                <td><span class="grant-badge ${isFull ? 'vested' : 'vesting'}">${isFull ? '100%' : g.vestedPct.toFixed(1) + '%'}</span></td>
+                <td class="${g.vestedVal > 0 ? 'pos' : 'amt'}" style="font-weight:600;">${fmt(g.vestedVal)}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
     </div>
   `;
 }
