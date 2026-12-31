@@ -770,26 +770,6 @@
         </div>
       </div>
 
-      <!-- ═══ WONDER STOCK (ISOs & RSUs) ═══ -->
-      <div class="card" style="margin-top:16px;">
-        <div class="card-header">
-          <div>
-            <span class="card-title">Wonder Stock · Company Equity (ISOs & RSUs)</span>
-            <span class="card-meta" style="margin-left:10px;color:var(--amber);">excluded from Net Worth</span>
-          </div>
-          <div class="table-controls">
-            <label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
-              FMV ($/share)
-              <input type="number" step="0.01" id="wonderFmv" value="10.00" oninput="onFmvChange(this.value)"
-                style="width:82px;background:rgba(8,10,15,0.6);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:4px 8px;font-family:var(--mono);font-size:12px;" />
-            </label>
-          </div>
-        </div>
-        <div id="wonderEquityBody">
-          <div class="card-meta">Sync backend (with updated Code.gs) to load data from the "Wonder stock" tab…</div>
-        </div>
-      </div>
-
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Annual Summary</span>
@@ -803,7 +783,6 @@
               <th>Total Spend</th>
               <th>Spending Rate</th>
               <th>Total Saved</th>
-              <th>Savings Rate</th>
               <th>Ending Networth</th>
               <th>YOY Growth</th>
             </tr></thead>
@@ -864,6 +843,26 @@
             <thead id="monthlyHead"></thead>
             <tbody id="monthlyBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- ═══ WONDER STOCK (ISOs & RSUs) — BOTTOM ═══ -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Wonder Stock · Company Equity (ISOs & RSUs)</span>
+            <span class="card-meta" style="margin-left:10px;color:var(--amber);">excluded from Net Worth</span>
+          </div>
+          <div class="table-controls">
+            <label style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+              FMV ($/share)
+              <input type="number" step="0.01" id="wonderFmv" value="10.00" oninput="onFmvChange(this.value)"
+                style="width:82px;background:rgba(8,10,15,0.6);border:1px solid var(--border-strong);border-radius:6px;color:var(--text);padding:4px 8px;font-family:var(--mono);font-size:12px;" />
+            </label>
+          </div>
+        </div>
+        <div id="wonderEquityBody">
+          <div class="card-meta">Sync backend (with updated Code.gs) to load data from the "Wonder stock" tab…</div>
         </div>
       </div>
     </div>
@@ -1526,44 +1525,75 @@ function renderAll(){
     </div>
   `;
 
-  renderWonderStock();
   renderAnnualSummary();
   renderAveragesPerYear();
   renderAccountsByYear(balMap, lastSnap);
   renderTaxTable(balMap, lastSnap);
   renderLedger(balMap, lastSnap);
   renderCharts(rows, asOf, balMap, lastSnap);
+  renderWonderStock();
 }
 
-// ── Wonder Stock (ISOs & RSUs) Section ──
+// ── Wonder Stock (ISOs & RSUs) — Grouped by grant_id (no duplicate rows) ──
 function renderWonderStock(){
   const container = document.getElementById('wonderEquityBody');
   if(!container) return;
 
-  const grants = db.wonderStock || [];
-  if(!grants.length){
+  const rawRows = db.wonderStock || [];
+  if(!rawRows.length){
     container.innerHTML = `<div class="card-meta">No grants found in the "Wonder stock" tab. Make sure <code>Code.gs</code> includes <code>wonderStock: getSheetObjects_(ss, 'Wonder stock')</code> and is redeployed as a New version.</div>`;
     return;
   }
 
   const fmv = Math.max(0, parseFloat(document.getElementById('wonderFmv')?.value) || 0);
 
-  const normalized = grants.map(g => {
-    const typeRaw = String(g.type || '').trim().toUpperCase();
+  // Group all rows by grant_id so repeated total_shares / strike_price rows collapse into 1 card per grant
+  const byGrant = {};
+  rawRows.forEach(g => {
+    const id = String(g.grant_id || '').trim();
+    if(!id) return;
+    if(!byGrant[id]) byGrant[id] = [];
+    byGrant[id].push(g);
+  });
+
+  const normalized = Object.entries(byGrant).map(([grant_id, rows]) => {
+    const first = rows[0];
+    const typeRaw = String(first.type || '').trim().toUpperCase();
     const isIso = typeRaw.includes('ISO') || typeRaw.includes('OPT');
-    const total = parseSheetNum(g.total_shares) || 0;
-    const vested = parseSheetNum(g.vested_shares) || 0;
+
+    // total_shares & strike_price are repeated per row for each security — read once (max/first valid)
+    const total = Math.max(...rows.map(r => parseSheetNum(r.total_shares) || 0));
+    const strike = parseSheetNum(first.strike_price) || 0;
+
+    // If vested_shares varies across tranche rows, sum them; if identical/repeated on every row, take unique value
+    const vestedVals = rows.map(r => parseSheetNum(r.vested_shares) || 0);
+    const nonZeroVested = vestedVals.filter(v => v > 0);
+    const allSame = nonZeroVested.length > 0 && nonZeroVested.every(v => v === nonZeroVested[0]);
+    const vestedSum = sum(vestedVals);
+    const vested = allSame
+      ? nonZeroVested[0]
+      : (vestedSum > total ? Math.max(...vestedVals) : vestedSum);
+
     const pending = Math.max(0, total - vested);
-    const strike = parseSheetNum(g.strike_price) || 0;
     const spread = isIso ? Math.max(0, fmv - strike) : fmv;
     const vestedVal = vested * spread;
     const pendingVal = pending * spread;
-    const vestedPct = total > 0 ? (vested / total) * 100 : 0;
+    const vestedPct = total > 0 ? Math.min(100, (vested / total) * 100) : 0;
+
+    const schedules = rows
+      .map(r => ({
+        date: r.vested_date ? String(r.vested_date).slice(0, 10) : '—',
+        schedule: String(r.vesting_schedule || '—'),
+        vested_shares: parseSheetNum(r.vested_shares) || 0
+      }));
+
+    const uniqueSchedules = [...new Set(schedules.map(s => s.schedule).filter(s => s && s !== '—'))];
+
     return {
-      grant_id: String(g.grant_id || '—'),
+      grant_id,
       type: isIso ? 'ISO' : 'RSU',
       isIso,
-      issued_date: g.issued_date ? String(g.issued_date).slice(0, 10) : '—',
+      issued_date: first.issued_date ? String(first.issued_date).slice(0, 10) : '—',
       total,
       vested,
       pending,
@@ -1571,8 +1601,8 @@ function renderWonderStock(){
       vestedVal,
       pendingVal,
       vestedPct,
-      vesting_schedule: String(g.vesting_schedule || '—'),
-      vested_date: g.vested_date ? String(g.vested_date).slice(0, 10) : '—'
+      uniqueSchedules,
+      schedules
     };
   });
 
@@ -1595,7 +1625,6 @@ function renderWonderStock(){
   const allVested = isoVested + rsuVested;
   const allPendingVal = sum(normalized.map(x => x.pendingVal));
 
-  // Sort grants: vested value descending, then total shares descending
   const sortedGrants = [...normalized].sort((a, b) => {
     if(b.vestedVal !== a.vestedVal) return b.vestedVal - a.vestedVal;
     return b.total - a.total;
@@ -1606,12 +1635,12 @@ function renderWonderStock(){
       <div class="eq-box">
         <div class="eq-box-lbl">Vested ISOs Value</div>
         <div class="eq-box-val" style="color:var(--purple);">${fmt(isoVestedVal)}</div>
-        <div class="eq-box-sub">${fmtNum(isoVested)} / ${fmtNum(isoTotal)} vested (${isoVestedPct.toFixed(1)}%)</div>
+        <div class="eq-box-sub">${isos.length} grants · ${fmtNum(isoVested)} / ${fmtNum(isoTotal)} vested (${isoVestedPct.toFixed(1)}%)</div>
       </div>
       <div class="eq-box">
         <div class="eq-box-lbl">Vested RSUs Value</div>
         <div class="eq-box-val" style="color:var(--amber);">${fmt(rsuVestedVal)}</div>
-        <div class="eq-box-sub">${fmtNum(rsuVested)} / ${fmtNum(rsuTotal)} vested (${rsuVestedPct.toFixed(1)}%)</div>
+        <div class="eq-box-sub">${rsus.length} grants · ${fmtNum(rsuVested)} / ${fmtNum(rsuTotal)} vested (${rsuVestedPct.toFixed(1)}%)</div>
       </div>
       <div class="eq-box">
         <div class="eq-box-lbl">Total Vested Value</div>
@@ -1628,7 +1657,7 @@ function renderWonderStock(){
     <div class="eq-bars-grid">
       <div class="eq-bar-card">
         <div class="eq-bar-head">
-          <span style="color:var(--purple);font-weight:600;">ISOs Vested vs Pending</span>
+          <span style="color:var(--purple);font-weight:600;">ISOs Vested vs Pending (${isos.length})</span>
           <span>${isoVestedPct.toFixed(1)}% Vested · ${(100 - isoVestedPct).toFixed(1)}% Pending</span>
         </div>
         <div class="eq-bar-track">
@@ -1641,7 +1670,7 @@ function renderWonderStock(){
       </div>
       <div class="eq-bar-card">
         <div class="eq-bar-head">
-          <span style="color:var(--amber);font-weight:600;">RSUs Vested vs Pending</span>
+          <span style="color:var(--amber);font-weight:600;">RSUs Vested vs Pending (${rsus.length})</span>
           <span>${rsuVestedPct.toFixed(1)}% Vested · ${(100 - rsuVestedPct).toFixed(1)}% Pending</span>
         </div>
         <div class="eq-bar-track">
@@ -1657,6 +1686,16 @@ function renderWonderStock(){
     <div class="grant-list">
       ${sortedGrants.map(g => {
         const isFull = g.total > 0 && g.vested >= g.total;
+        const scheduleText = g.uniqueSchedules.length ? g.uniqueSchedules.join(' · ') : '—';
+        const tranchesHtml = g.schedules.length > 1
+          ? `<div style="grid-column:1/-1;margin-top:4px;">
+              <div class="grant-detail-lbl">Vesting Tranches (${g.schedules.length})</div>
+              <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;">
+                ${g.schedules.map(s => `<span style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;color:var(--text);">${esc(s.date)} · ${fmtNum(s.vested_shares)} sh</span>`).join('')}
+              </div>
+            </div>`
+          : `<div><div class="grant-detail-lbl">Vested / Target Date</div><div class="grant-detail-val">${esc(g.schedules[0]?.date || '—')}</div></div>`;
+
         return `
           <details class="grant-item">
             <summary>
@@ -1675,8 +1714,8 @@ function renderWonderStock(){
               <div><div class="grant-detail-lbl">Issued Date</div><div class="grant-detail-val">${esc(g.issued_date)}</div></div>
               <div><div class="grant-detail-lbl">Strike Price</div><div class="grant-detail-val">${g.isIso ? '$' + g.strike.toFixed(2) : 'N/A (RSU)'}</div></div>
               <div><div class="grant-detail-lbl">Pending Shares</div><div class="grant-detail-val">${fmtNum(g.pending)} (${(100 - g.vestedPct).toFixed(1)}%)</div></div>
-              <div><div class="grant-detail-lbl">Vested / Target Date</div><div class="grant-detail-val">${esc(g.vested_date)}</div></div>
-              <div style="grid-column:1/-1;"><div class="grant-detail-lbl">Vesting Schedule</div><div class="grant-detail-val">${esc(g.vesting_schedule)}</div></div>
+              ${tranchesHtml}
+              <div style="grid-column:1/-1;"><div class="grant-detail-lbl">Vesting Schedule</div><div class="grant-detail-val">${esc(scheduleText)}</div></div>
             </div>
           </details>
         `;
@@ -1717,7 +1756,6 @@ function renderAnnualSummary(){
       <td class="neg">${fmt(a.spend)}</td>
       <td class="${a.spendRate>70?'neg':'amt'}">${a.spendRate.toFixed(1)}%</td>
       <td class="pos">${fmt(a.saved)}</td>
-      <td class="${a.saveRate>=30?'pos':'neg'}">${a.saveRate.toFixed(1)}%</td>
       <td class="amt" style="font-weight:600;">${fmt(a.endNW)}</td>
       <td class="${a.yoy==null?'':(a.yoy>=0?'pos':'neg')}">${a.yoy==null?'—':fmtPct(a.yoy)}</td>
     </tr>
