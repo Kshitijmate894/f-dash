@@ -1582,38 +1582,79 @@ function renderAccountsByYear(){
   bodyEl.innerHTML = rowsHtml + totalRowHtml;
 }
 
-// ── Tax Withdrawals Table ──
+// ── Tax Withdrawals Table (Years × Accounts matrix) ──
 function renderTaxTable(){
   const headEl = document.getElementById('taxTableHead');
   const bodyEl = document.getElementById('taxTableBody');
   if(!headEl || !bodyEl) return;
 
+  const baseLabels = ['HYSA', 'RBHD', 'CB', 'FDLTY', 'ROTH', 'HSA', 'T-BILL', 'Misc'];
+  const rows = db.taxWithdrawals || [];
+
+  // Include base account columns in order, plus any extra labels logged in the sheet
+  const extraLabels = [...new Set(
+    rows.map(r => String(r.label || '').trim()).filter(l => l && !baseLabels.includes(l))
+  )];
+  const cols = [...baseLabels, ...extraLabels];
+
+  // Build years from both Monthly data and TaxWithdrawals
+  const years = [...new Set([
+    ...computedMonths.map(m => String(m.year)),
+    ...rows.map(r => String(r.year))
+  ])].filter(Boolean).sort(); // oldest to newest like your screenshot (use .reverse() for newest first)
+
   headEl.innerHTML = `<tr>
     <th class="left">Year</th>
-    <th class="left">Label</th>
-    <th>Amount</th>
+    ${cols.map(c => `<th>${esc(c)}</th>`).join('')}
+    <th>Total</th>
   </tr>`;
 
-  const rows = [...(db.taxWithdrawals || [])].sort((a, b) => Number(b.year) - Number(a.year));
-  if(!rows.length){
-    bodyEl.innerHTML = `<tr><td class="left" colspan="3" style="color:var(--muted2);padding:14px 22px;">No tax withdrawals recorded yet</td></tr>`;
+  if(!years.length){
+    bodyEl.innerHTML = `<tr><td class="left" colspan="${cols.length + 2}" style="color:var(--muted2);padding:14px 22px;">No tax withdrawals recorded yet</td></tr>`;
     return;
   }
 
-  const total = sum(rows.map(r => Number(r.amount) || 0));
-  bodyEl.innerHTML = rows.map(r => {
-    const amt = Number(r.amount) || 0;
-    return `<tr>
-      <td class="left" style="color:var(--muted2);">${esc(r.year)}</td>
-      <td class="left" style="font-weight:500;">${esc(r.label)}</td>
-      <td class="${amt>=0?'pos':'neg'}">${fmt(amt)}</td>
-    </tr>`;
-  }).join('') + `
+  const colTotals = {};
+  cols.forEach(c => colTotals[c] = 0);
+  let grandTotal = 0;
+
+  const bodyRows = years.map(y => {
+    const yearRows = rows.filter(r => String(r.year) === y);
+    let rowTotal = 0;
+    const cells = cols.map(c => {
+      const val = sum(
+        yearRows
+          .filter(r => String(r.label || '').trim().toLowerCase() === c.toLowerCase())
+          .map(r => Number(r.amount) || 0)
+      );
+      colTotals[c] += val;
+      rowTotal += val;
+      const cls = val < 0 ? 'neg' : (val > 0 ? 'amt' : '');
+      return `<td class="${cls}" style="${val === 0 ? 'color:var(--muted2);' : ''}">${fmt(val)}</td>`;
+    }).join('');
+    grandTotal += rowTotal;
+
+    return `
+      <tr class="clickable${activeYear===y?' selected-row':''}" onclick="setYear('${activeYear===y?'all':y}')">
+        <td class="left" style="font-weight:600;">${esc(y)}</td>
+        ${cells}
+        <td class="${rowTotal < 0 ? 'neg' : 'amt'}" style="font-weight:600;">${fmt(rowTotal)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const totalRow = `
     <tr style="border-top:1px solid var(--border-strong);background:rgba(255,255,255,0.03);font-weight:600;">
-      <td class="left" colspan="2">Total Tax Withdrawals</td>
-      <td class="${total>=0?'pos':'neg'}">${fmt(total)}</td>
+      <td class="left">Total</td>
+      ${cols.map(c => {
+        const v = colTotals[c];
+        return `<td class="${v < 0 ? 'neg' : (v > 0 ? 'amt' : '')}" style="${v === 0 ? 'color:var(--muted2);' : ''}">${fmt(v)}</td>`;
+      }).join('')}
+      <td class="${grandTotal < 0 ? 'neg' : 'amt'}">${fmt(grandTotal)}</td>
     </tr>
   `;
+
+  bodyEl.innerHTML = bodyRows + totalRow;
 }
 
 // ── Full Monthly Data Table ──
