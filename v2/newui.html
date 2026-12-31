@@ -745,24 +745,8 @@
 
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
-          <span class="card-title">Monthly Data</span>
-          <div class="table-controls">
-            <div class="segmented" id="monthlyYearBtns"></div>
-            <input type="text" class="search-input" id="ledgerSearch" placeholder="Search month or notes…" oninput="renderLedger()" />
-          </div>
-        </div>
-        <div class="table-scroll">
-          <table>
-            <thead id="monthlyHead"></thead>
-            <tbody id="monthlyBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:16px;padding:18px 0 6px;">
-        <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Averages per Year</span>
-          <span class="card-meta">from Monthly reporting · AJ31:AN37</span>
+          <span class="card-meta">computed from Monthly · click a year to filter</span>
         </div>
         <div class="table-scroll">
           <table>
@@ -775,7 +759,7 @@
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Accounts Total by Year (Deposits − Withdrawals)</span>
-          <span class="card-meta">from Monthly reporting · AJ39:AR46</span>
+          <span class="card-meta">computed from AccountFlows</span>
         </div>
         <div class="table-scroll">
           <table>
@@ -788,12 +772,28 @@
       <div class="card" style="margin-top:16px;padding:18px 0 6px;">
         <div class="card-header" style="padding:0 22px 12px;">
           <span class="card-title">Tax Withdrawals</span>
-          <span class="card-meta">from Monthly reporting · AJ48:AR55</span>
+          <span class="card-meta">computed from TaxWithdrawals</span>
         </div>
         <div class="table-scroll">
           <table>
             <thead id="taxTableHead"></thead>
             <tbody id="taxTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;padding:18px 0 6px;">
+        <div class="card-header" style="padding:0 22px 12px;">
+          <span class="card-title">Monthly Data</span>
+          <div class="table-controls">
+            <div class="segmented" id="monthlyYearBtns"></div>
+            <input type="text" class="search-input" id="ledgerSearch" placeholder="Search month or notes…" oninput="renderLedger()" />
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="monthlyHead"></thead>
+            <tbody id="monthlyBody"></tbody>
           </table>
         </div>
       </div>
@@ -932,7 +932,7 @@ const GOLD_INITIAL_USD = 661;
 const DEFAULT_FX = 92.86;
 const DEFAULT_GOLD_G = 116.92;
 
-let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [], avgPerYear: [], accountsByYear: [], taxTable: [] };
+let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [] };
 let computedMonths = [];
 let activeYear = String(new Date().getFullYear());
 let latestNetWorth = 0;
@@ -1433,10 +1433,10 @@ function renderAll(){
   `;
 
   renderAnnualSummary();
+  renderAveragesPerYear();
+  renderAccountsByYear();
+  renderTaxTable();
   renderLedger();
-  renderSheetGrid('avgPerYearHead', 'avgPerYearBody', db.avgPerYear);
-  renderSheetGrid('accountsByYearHead', 'accountsByYearBody', db.accountsByYear);
-  renderSheetGrid('taxTableHead', 'taxTableBody', db.taxTable);
   renderCharts(rows, asOf, balMap);
 }
 
@@ -1479,6 +1479,144 @@ function renderAnnualSummary(){
   `).join('');
 }
 
+// ── Averages per Year Table ──
+function renderAveragesPerYear(){
+  const headEl = document.getElementById('avgPerYearHead');
+  const bodyEl = document.getElementById('avgPerYearBody');
+  if(!headEl || !bodyEl) return;
+
+  headEl.innerHTML = `<tr>
+    <th class="left">Year</th>
+    <th>Avg Income / mo</th>
+    <th>Avg Spend / mo</th>
+    <th>Avg Saved / mo</th>
+    <th>Avg Rent / mo</th>
+    <th>Avg Car Loan / mo</th>
+    <th>Savings Rate</th>
+  </tr>`;
+
+  const years = [...new Set(computedMonths.map(m => m.year))].sort().reverse();
+  if(!years.length){
+    bodyEl.innerHTML = `<tr><td class="left" colspan="7" style="color:var(--muted2);padding:14px 22px;">No monthly data yet</td></tr>`;
+    return;
+  }
+
+  bodyEl.innerHTML = years.map(y => {
+    const mRows = computedMonths.filter(r => r.year === y);
+    const avgInc = avg(mRows.map(r => r.tinc));
+    const avgSpend = avg(mRows.map(r => r.spend));
+    const avgSaved = avg(mRows.map(r => r.save));
+    const avgRent = avg(mRows.map(r => r.rent));
+    const avgCar = avg(mRows.map(r => r.car_loan));
+    const saveRate = avgInc > 0 ? (avgSaved / avgInc) * 100 : 0;
+    return `
+      <tr class="clickable${activeYear===y?' selected-row':''}" onclick="setYear('${activeYear===y?'all':y}')">
+        <td class="left" style="font-weight:600;">${esc(y)}</td>
+        <td class="amt">${fmt(avgInc)}</td>
+        <td class="neg">${fmt(avgSpend)}</td>
+        <td class="pos">${fmt(avgSaved)}</td>
+        <td class="amt">${fmt(avgRent)}</td>
+        <td class="amt">${fmt(avgCar)}</td>
+        <td class="${saveRate>=30?'pos':'neg'}">${saveRate.toFixed(1)}%</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ── Accounts Total by Year Table ──
+function renderAccountsByYear(){
+  const headEl = document.getElementById('accountsByYearHead');
+  const bodyEl = document.getElementById('accountsByYearBody');
+  if(!headEl || !bodyEl) return;
+
+  const invAccounts = db.accounts.filter(a => a.type === 'investment');
+  headEl.innerHTML = `<tr>
+    <th class="left">Year</th>
+    ${invAccounts.map(a => `<th>${esc(a.name)}</th>`).join('')}
+    <th>Total Net</th>
+  </tr>`;
+
+  const years = [...new Set(computedMonths.map(m => m.year))].sort().reverse();
+  if(!years.length || !invAccounts.length){
+    bodyEl.innerHTML = `<tr><td class="left" colspan="${invAccounts.length + 2}" style="color:var(--muted2);padding:14px 22px;">No account flow data yet</td></tr>`;
+    return;
+  }
+
+  const colTotals = {};
+  invAccounts.forEach(a => colTotals[a.id] = 0);
+  let grandTotal = 0;
+
+  const rowsHtml = years.map(y => {
+    const mRows = computedMonths.filter(r => r.year === y);
+    let rowTotal = 0;
+    const cells = invAccounts.map(a => {
+      const net = sum(mRows.map(r => r.flowNetMap[a.id] || 0));
+      colTotals[a.id] += net;
+      rowTotal += net;
+      const cls = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+      return `<td class="${cls}" style="${net===0?'color:var(--muted2);':''}">${fmt(net)}</td>`;
+    }).join('');
+    grandTotal += rowTotal;
+    return `
+      <tr class="clickable${activeYear===y?' selected-row':''}" onclick="setYear('${activeYear===y?'all':y}')">
+        <td class="left" style="font-weight:600;">${esc(y)}</td>
+        ${cells}
+        <td class="${rowTotal>=0?'pos':'neg'}" style="font-weight:600;">${fmt(rowTotal)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const totalRowHtml = `
+    <tr style="border-top:1px solid var(--border-strong);background:rgba(255,255,255,0.03);font-weight:600;">
+      <td class="left">All-Time Total</td>
+      ${invAccounts.map(a => {
+        const v = colTotals[a.id];
+        return `<td class="${v>0?'pos':(v<0?'neg':'')}">${fmt(v)}</td>`;
+      }).join('')}
+      <td class="${grandTotal>=0?'pos':'neg'}">${fmt(grandTotal)}</td>
+    </tr>
+  `;
+
+  bodyEl.innerHTML = rowsHtml + totalRowHtml;
+}
+
+// ── Tax Withdrawals Table ──
+function renderTaxTable(){
+  const headEl = document.getElementById('taxTableHead');
+  const bodyEl = document.getElementById('taxTableBody');
+  if(!headEl || !bodyEl) return;
+
+  headEl.innerHTML = `<tr>
+    <th class="left">Year</th>
+    <th class="left">Label</th>
+    <th>Amount</th>
+    <th class="left">Notes</th>
+  </tr>`;
+
+  const rows = [...(db.taxWithdrawals || [])].sort((a, b) => Number(b.year) - Number(a.year));
+  if(!rows.length){
+    bodyEl.innerHTML = `<tr><td class="left" colspan="4" style="color:var(--muted2);padding:14px 22px;">No tax withdrawals recorded yet</td></tr>`;
+    return;
+  }
+
+  const total = sum(rows.map(r => Number(r.amount) || 0));
+  bodyEl.innerHTML = rows.map(r => {
+    const amt = Number(r.amount) || 0;
+    return `<tr>
+      <td class="left" style="color:var(--muted2);">${esc(r.year)}</td>
+      <td class="left" style="font-weight:500;">${esc(r.label)}</td>
+      <td class="${amt>=0?'pos':'neg'}">${fmt(amt)}</td>
+      <td class="notes-cell">${esc(r.notes || '')}</td>
+    </tr>`;
+  }).join('') + `
+    <tr style="border-top:1px solid var(--border-strong);background:rgba(255,255,255,0.03);font-weight:600;">
+      <td class="left" colspan="2">Total Tax Withdrawals</td>
+      <td class="${total>=0?'pos':'neg'}">${fmt(total)}</td>
+      <td class="notes-cell"></td>
+    </tr>
+  `;
+}
+
 // ── Full Monthly Data Table ──
 function renderLedger(){
   const invAccounts = db.accounts.filter(a=>a.type==='investment');
@@ -1519,23 +1657,6 @@ function renderLedger(){
     <td class="${r.momPct==null?'':(r.momPct>=0?'pos':'neg')}">${r.momPct==null?'—':fmtPct(r.momPct)}</td>
     <td class="notes-cell">${esc(r.notes)}</td>
   </tr>`).join('');
-}
-
-function renderSheetGrid(headId, bodyId, grid){
-  const headEl = document.getElementById(headId);
-  const bodyEl = document.getElementById(bodyId);
-  if(!headEl || !bodyEl) return;
-  if(!Array.isArray(grid) || !grid.length){
-    headEl.innerHTML = '';
-    bodyEl.innerHTML = `<tr><td class="left" style="color:var(--muted2);padding:14px 22px;">Sync backend (with updated Code.gs) to load table</td></tr>`;
-    return;
-  }
-  const [header, ...rows] = grid;
-  headEl.innerHTML = `<tr>${header.map((c,i)=>`<th class="${i===0?'left':''}">${esc(c)}</th>`).join('')}</tr>`;
-  bodyEl.innerHTML = rows
-    .filter(r => r.some(cell => String(cell).trim() !== ''))
-    .map(r => `<tr>${r.map((c,i)=>`<td class="${i===0?'left':'amt'}" style="${i===0?'font-weight:500;':''}">${esc(c)}</td>`).join('')}</tr>`)
-    .join('');
 }
 
 // ── Charts ──
