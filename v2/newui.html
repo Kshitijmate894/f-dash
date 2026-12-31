@@ -640,7 +640,7 @@
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Discrepancy</span><span class="kpi-pill amber">RECON</span></div>
           <div class="kpi-value" style="color:var(--amber);" id="kpiDisc">—</div>
-          <div class="kpi-sub">TINC−TEXP + tax wd</div>
+          <div class="kpi-sub">TINC−TEXP + tax wd + checking</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Avg MoM</span><span class="kpi-pill blue">MOM</span></div>
@@ -755,6 +755,45 @@
           <table>
             <thead id="monthlyHead"></thead>
             <tbody id="monthlyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;padding:18px 0 6px;">
+        <div class="card-header" style="padding:0 22px 12px;">
+          <span class="card-title">Averages per Year</span>
+          <span class="card-meta">from Monthly reporting · AJ31:AN37</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="avgPerYearHead"></thead>
+            <tbody id="avgPerYearBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;padding:18px 0 6px;">
+        <div class="card-header" style="padding:0 22px 12px;">
+          <span class="card-title">Accounts Total by Year (Deposits − Withdrawals)</span>
+          <span class="card-meta">from Monthly reporting · AJ39:AR46</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="accountsByYearHead"></thead>
+            <tbody id="accountsByYearBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;padding:18px 0 6px;">
+        <div class="card-header" style="padding:0 22px 12px;">
+          <span class="card-title">Tax Withdrawals</span>
+          <span class="card-meta">from Monthly reporting · AJ48:AR55</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead id="taxTableHead"></thead>
+            <tbody id="taxTableBody"></tbody>
           </table>
         </div>
       </div>
@@ -893,9 +932,9 @@ const GOLD_INITIAL_USD = 661;
 const DEFAULT_FX = 92.86;
 const DEFAULT_GOLD_G = 116.92;
 
-let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [] };
+let db = { accounts: [], monthly: [], accountFlows: [], balances: [], taxWithdrawals: [], avgPerYear: [], accountsByYear: [], taxTable: [] };
 let computedMonths = [];
-let activeYear = 'all';
+let activeYear = String(new Date().getFullYear());
 let latestNetWorth = 0;
 let charts = {};
 
@@ -1138,6 +1177,9 @@ function getCreds(){
 }
 function loadSaved(){
   const now = new Date();
+  document.getElementById('mYear').value = now.getFullYear();
+  document.getElementById('mMonth').value = MONTH_ORDER[now.getMonth()];
+  document.getElementById('taxYear').value = now.getFullYear();
   document.getElementById('balAsOf').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   try {
     const raw = localStorage.getItem(STORE_KEY);
@@ -1296,7 +1338,6 @@ function computeDerived(){
   });
 }
 
-// Keep the latest month's estNetWorth & momPct synced with the live Balances sum (FX + Gold)
 function applyLiveNetWorthToLatestMonth(liveNW){
   if(!computedMonths.length || liveNW <= 0) return;
   const last = computedMonths[computedMonths.length - 1];
@@ -1309,6 +1350,9 @@ function applyLiveNetWorthToLatestMonth(liveNW){
 
 function buildYearFilters(){
   const years = [...new Set(computedMonths.map(m=>m.year))].sort();
+  if(activeYear !== 'all' && !years.includes(activeYear)){
+    activeYear = years.length ? years[years.length - 1] : 'all';
+  }
   const html =
     `<button class="seg-btn${activeYear==='all'?' active':''}" onclick="setYear('all')">All</button>` +
     years.map(y=>`<button class="seg-btn${activeYear===y?' active':''}" onclick="setYear('${y}')">${y}</button>`).join('');
@@ -1325,7 +1369,6 @@ function renderAll(){
   const lastM = computedMonths[computedMonths.length - 1];
 
   latestNetWorth = balSum > 0 ? balSum : (lastM ? lastM.estNetWorth : 0);
-  // Sync latest month in Monthly Data, Annual Summary, and Charts with live FX & Gold valuation
   applyLiveNetWorthToLatestMonth(latestNetWorth);
 
   const rows = activeYear==='all' ? computedMonths : computedMonths.filter(r=>r.year===activeYear);
@@ -1368,26 +1411,32 @@ function renderAll(){
 
   const totalCashLeftAll = sum(computedMonths.map(r=>r.cashLeft));
   const totalTaxWd = sum(db.taxWithdrawals.map(t=>Number(t.amount)||0));
+  const checkingAccounts = db.accounts.filter(a=>a.type==='checking');
+  const checkingTotal = sum(checkingAccounts.map(a=>getAccountValuation(a, balMap, lastSnap).current));
   const liquidAccounts = db.accounts.filter(a=>a.type==='checking'||a.type==='cash');
   const liquidTotal = sum(liquidAccounts.map(a=>getAccountValuation(a, balMap, lastSnap).current));
-  const discrepancy = totalCashLeftAll + totalTaxWd;
+  const discrepancy = totalCashLeftAll + totalTaxWd + checkingTotal;
 
   document.getElementById('kpiDisc').textContent = fmt(discrepancy);
   document.getElementById('reconSummary').innerHTML = `
     <div class="recon-line"><span>Cumulative Cash Left (TINC − TEXP)</span><span class="recon-num">${fmt(totalCashLeftAll)}</span></div>
     <div class="recon-line"><span>Plus Tax Withdrawals</span><span class="recon-num pos">+${fmt(totalTaxWd)}</span></div>
+    <div class="recon-line"><span>Plus All Checking Accounts</span><span class="recon-num pos">+${fmt(checkingTotal)}</span></div>
     <div class="recon-total ${Math.abs(discrepancy)<50?'ok':''}">
       <span>Discrepancy</span>
       <span class="recon-num">${fmt(discrepancy)}</span>
     </div>
     <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--muted2);line-height:1.8;">
-      Liquid Snapshot (info only): <strong style="color:var(--text);" class="recon-num">${fmt(liquidTotal)}</strong><br/>
-      ${liquidAccounts.map(a=>`${esc(a.name)}: <span class="recon-num">${fmt(getAccountValuation(a, balMap, lastSnap).current)}</span>`).join(' · ')}
+      Checking Accounts: ${checkingAccounts.map(a=>`${esc(a.name)}: <span class="recon-num">${fmt(getAccountValuation(a, balMap, lastSnap).current)}</span>`).join(' · ') || '—'}<br/>
+      All Liquid (incl. cash): <strong style="color:var(--text);" class="recon-num">${fmt(liquidTotal)}</strong>
     </div>
   `;
 
   renderAnnualSummary();
   renderLedger();
+  renderSheetGrid('avgPerYearHead', 'avgPerYearBody', db.avgPerYear);
+  renderSheetGrid('accountsByYearHead', 'accountsByYearBody', db.accountsByYear);
+  renderSheetGrid('taxTableHead', 'taxTableBody', db.taxTable);
   renderCharts(rows, asOf, balMap);
 }
 
@@ -1470,6 +1519,23 @@ function renderLedger(){
     <td class="${r.momPct==null?'':(r.momPct>=0?'pos':'neg')}">${r.momPct==null?'—':fmtPct(r.momPct)}</td>
     <td class="notes-cell">${esc(r.notes)}</td>
   </tr>`).join('');
+}
+
+function renderSheetGrid(headId, bodyId, grid){
+  const headEl = document.getElementById(headId);
+  const bodyEl = document.getElementById(bodyId);
+  if(!headEl || !bodyEl) return;
+  if(!Array.isArray(grid) || !grid.length){
+    headEl.innerHTML = '';
+    bodyEl.innerHTML = `<tr><td class="left" style="color:var(--muted2);padding:14px 22px;">Sync backend (with updated Code.gs) to load table</td></tr>`;
+    return;
+  }
+  const [header, ...rows] = grid;
+  headEl.innerHTML = `<tr>${header.map((c,i)=>`<th class="${i===0?'left':''}">${esc(c)}</th>`).join('')}</tr>`;
+  bodyEl.innerHTML = rows
+    .filter(r => r.some(cell => String(cell).trim() !== ''))
+    .map(r => `<tr>${r.map((c,i)=>`<td class="${i===0?'left':'amt'}" style="${i===0?'font-weight:500;':''}">${esc(c)}</td>`).join('')}</tr>`)
+    .join('');
 }
 
 // ── Charts ──
@@ -1825,6 +1891,14 @@ async function addTaxRow(){
     await loadData();
   } catch(e){ toast('Error: '+e.message, 'err'); }
 }
+
+// Prevent scroll wheel from accidentally changing number inputs on Log Month & Balances
+document.addEventListener('wheel', function(){
+  const el = document.activeElement;
+  if(el && el.tagName === 'INPUT' && el.type === 'number'){
+    el.blur();
+  }
+}, { passive: true });
 
 document.addEventListener('DOMContentLoaded', loadSaved);
 </script>
