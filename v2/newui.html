@@ -870,6 +870,7 @@
           <div class="field"><label>INC1 (Salary + HSA + Misc)</label><input type="number" step="0.01" id="mInc1" value="0" oninput="updatePreview()" /></div>
           <div class="field"><label>INC2 (Other Income)</label><input type="number" step="0.01" id="mInc2" value="0" oninput="updatePreview()" /></div>
           <div class="field"><label>TEXP (Total Outflows)</label><input type="number" step="0.01" id="mTexp" value="0" oninput="updatePreview()" /></div>
+          <div class="field"><label>Reimbursements (subtracted from TEXP)</label><input type="number" step="0.01" id="mReimb" value="0" oninput="updatePreview()" /></div>
           <div class="field"><label>Rent</label><input type="number" step="0.01" id="mRent" value="0" /></div>
           <div class="field"><label>Car EMI</label><input type="number" step="0.01" id="mCar" value="0" /></div>
           <div class="field"><label>Notes</label><input type="text" id="mNotes" placeholder="bonus, reimbursements…" /></div>
@@ -887,7 +888,7 @@
 
         <div class="preview-strip">
           <div><div class="preview-lbl">Total Income</div><div class="preview-val pos" id="prevTinc">$0</div></div>
-          <div><div class="preview-lbl">Spend (excl. Inv)</div><div class="preview-val neg" id="prevSpend">$0</div></div>
+          <div><div class="preview-lbl">Spend (excl. Inv & Reimb)</div><div class="preview-val neg" id="prevSpend">$0</div></div>
           <div><div class="preview-lbl">Saved</div><div class="preview-val" style="color:var(--blue);" id="prevSave">$0</div></div>
         </div>
 
@@ -1330,6 +1331,27 @@ function getLatestBalancesMap(){
   return { asOf: latest, map };
 }
 
+function getCarValuation(){
+  let totalEmis = 0;
+  let currentVal = 0;
+
+  for (const m of computedMonths) {
+    const emi = Number(m.car_loan) || 0;
+    if (emi > 0) {
+      totalEmis += emi;
+      currentVal = (currentVal + emi) * 0.99; // 1% monthly depreciation
+    } else if (currentVal > 0) {
+      // Keep depreciating 1%/mo even if no EMI was logged that month
+      currentVal = currentVal * 0.99;
+    }
+  }
+
+  return {
+    initial: totalEmis,
+    current: Math.round(currentVal * 100) / 100
+  };
+}
+
 function getAccountValuation(a, balMap, lastSnap){
   const fx = parseFloat(document.getElementById('fxRate')?.value) || DEFAULT_FX;
   const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || DEFAULT_GOLD_G;
@@ -1344,8 +1366,7 @@ function getAccountValuation(a, balMap, lastSnap){
     return { initial: GOLD_INITIAL_USD, current: currentUSD };
   }
   if(a.id === 'car'){
-    const initial = Number(lastSnap[a.id]) || raw;
-    return { initial, current: raw };
+    return getCarValuation();
   }
   const initial = a.type === 'investment' ? (Number(lastSnap[a.id]) || 0) : raw;
   return { initial, current: raw };
@@ -1374,13 +1395,18 @@ function computeDerived(){
     const mIdx = MONTH_ORDER.indexOf(m.month) + 1;
     const key = `${m.year}-${String(mIdx).padStart(2,'0')}`;
 
-    const flows = db.accountFlows.filter(f=>String(f.year)===String(m.year) && String(f.month)===String(m.month));
+    const flowsRaw = db.accountFlows.filter(f=>String(f.year)===String(m.year) && String(f.month)===String(m.month));
+    // Keep only the latest row per account_id so duplicates overwrite instead of doubling
+    const latestFlowByAcct = {};
+    flowsRaw.forEach(f => { latestFlowByAcct[f.account_id] = f; });
+    const flows = Object.values(latestFlowByAcct);
+
     const flowNetMap = {};
     let totalDeposits = 0;
     flows.forEach(f=>{
       const dep = Number(f.deposit)||0, wd = Number(f.withdrawal)||0;
       totalDeposits += dep;
-      flowNetMap[f.account_id] = (flowNetMap[f.account_id]||0) + dep - wd;
+      flowNetMap[f.account_id] = dep - wd;
       cumInvested[f.account_id] = (cumInvested[f.account_id]||0) + dep - wd;
     });
 
@@ -1526,7 +1552,6 @@ function renderWonderStock(){
 
   const fmv = Math.max(0, parseFloat(document.getElementById('wonderFmv')?.value) || 0);
 
-  // Today's date as YYYY-MM-DD (local time)
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 
@@ -1539,7 +1564,6 @@ function renderWonderStock(){
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
 
-  // Group all rows by grant_id
   const byGrant = {};
   rawRows.forEach(g => {
     const id = String(g.grant_id || '').trim();
@@ -1553,11 +1577,9 @@ function renderWonderStock(){
     const typeRaw = String(first.type || '').trim().toUpperCase();
     const isIso = typeRaw.includes('ISO') || typeRaw.includes('OPT');
 
-    // total_shares & strike_price are repeated per row for each security — read once
     const total = Math.max(...rows.map(r => parseSheetNum(r.total_shares) || 0));
     const strike = parseSheetNum(first.strike_price) || 0;
 
-    // Auto-calculate vested qty ONLY from rows where vested_date <= today
     let vested = 0;
     let futureQty = 0;
     rows.forEach(r => {
@@ -1570,7 +1592,6 @@ function renderWonderStock(){
       }
     });
 
-    // Guard against exceeding total_shares
     vested = Math.min(total, vested);
     const pending = Math.max(0, total - vested);
     const spread = isIso ? Math.max(0, fmv - strike) : fmv;
@@ -1793,7 +1814,7 @@ function renderAveragesPerYear(){
   }).join('');
 }
 
-// ── Accounts Total by Year Table (Sorted by Allocation % Desc, Years Desc) ──
+// ── Accounts Total by Year Table ──
 function renderAccountsByYear(balMap, lastSnap){
   const headEl = document.getElementById('accountsByYearHead');
   const bodyEl = document.getElementById('accountsByYearBody');
@@ -1850,7 +1871,7 @@ function renderAccountsByYear(balMap, lastSnap){
   bodyEl.innerHTML = rowsHtml + totalRowHtml;
 }
 
-// ── Tax Withdrawals Table (Sorted by Allocation % Desc, Years Desc) ──
+// ── Tax Withdrawals Table ──
 function renderTaxTable(balMap, lastSnap){
   const headEl = document.getElementById('taxTableHead');
   const bodyEl = document.getElementById('taxTableBody');
@@ -1999,7 +2020,6 @@ function renderCharts(rows, asOf, balMap, lastSnap){
     }
   };
 
-  // Net Worth Over Time (no legend toggle)
   destroyChart('nwTime');
   const nwCtx = document.getElementById('nwOverTimeChart').getContext('2d');
   const gNW = nwCtx.createLinearGradient(0,0,0,260);
@@ -2020,7 +2040,6 @@ function renderCharts(rows, asOf, balMap, lastSnap){
     }
   });
 
-  // Income Savings vs. Investment Returns (All-Time)
   destroyChart('savRet');
   const annual = getAnnualRows();
   charts.savRet = new Chart(document.getElementById('savingsVsReturnsChart').getContext('2d'), {
@@ -2132,7 +2151,6 @@ function renderCharts(rows, asOf, balMap, lastSnap){
     }
   });
 
-  // Cash Flow Trend
   destroyChart('inc');
   const incCtx = document.getElementById('incomeChart').getContext('2d');
   const gGreen = incCtx.createLinearGradient(0,0,0,260);
@@ -2149,7 +2167,6 @@ function renderCharts(rows, asOf, balMap, lastSnap){
     options:baseOpts
   });
 
-  // Cumulative Invested by Account (sorted by allocation % desc + tooltip sorted desc)
   destroyChart('acct');
   const invAccounts = getSortedInvAccounts(balMap, lastSnap);
   charts.acct = new Chart(document.getElementById('accountChart').getContext('2d'), {
@@ -2174,7 +2191,6 @@ function renderCharts(rows, asOf, balMap, lastSnap){
     }
   });
 
-  // Portfolio Allocation Donut & Table (sorted descending by value / %)
   destroyChart('donut');
   document.getElementById('donutMeta').textContent = `as of ${asOf} · all accounts`;
   const fx = parseFloat(document.getElementById('fxRate').value) || DEFAULT_FX;
@@ -2229,25 +2245,28 @@ function renderDynamicForms(){
   const fx = parseFloat(document.getElementById('fxRate')?.value) || DEFAULT_FX;
   const goldPerG = parseFloat(document.getElementById('goldPriceG')?.value) || DEFAULT_GOLD_G;
 
-  document.getElementById('balanceInputsContainer').innerHTML = db.accounts.map(a => {
-    let labelExtra = a.type;
-    let val = balMap[a.id] || 0;
-    let note = '';
-    if(a.id === 'ind_sbi'){
-      labelExtra = 'INR input';
-      note = `<div style="font-size:10px;color:var(--blue);font-family:var(--mono);margin-top:2px;">≈ ${fmt(val / fx)} USD (at ${fx})</div>`;
-    } else if(a.id === 'gold'){
-      labelExtra = '5g · auto';
-      val = Number((GOLD_GRAMS * goldPerG).toFixed(2));
-      note = `<div style="font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:2px;">Initial: $661 · $${goldPerG}/g</div>`;
-    }
-    return `
-      <div class="flow-row" style="grid-template-columns:1.5fr 1fr;">
-        <div class="flow-name">${esc(a.name)}<span class="flow-tag">${labelExtra}</span>${note}</div>
-        <div class="field"><input type="number" step="0.01" class="bal-input" data-id="${esc(a.id)}" value="${val}" ${a.id === 'gold' ? 'readonly' : ''} /></div>
-      </div>
-    `;
-  }).join('');
+  // Exclude 'car' from manual Balances input — initial is summed from Car EMIs in Monthly and depreciated 1%/mo
+  document.getElementById('balanceInputsContainer').innerHTML = db.accounts
+    .filter(a => a.id !== 'car')
+    .map(a => {
+      let labelExtra = a.type;
+      let val = balMap[a.id] || 0;
+      let note = '';
+      if(a.id === 'ind_sbi'){
+        labelExtra = 'INR input';
+        note = `<div style="font-size:10px;color:var(--blue);font-family:var(--mono);margin-top:2px;">≈ ${fmt(val / fx)} USD (at ${fx})</div>`;
+      } else if(a.id === 'gold'){
+        labelExtra = '5g · auto';
+        val = Number((GOLD_GRAMS * goldPerG).toFixed(2));
+        note = `<div style="font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:2px;">Initial: $661 · $${goldPerG}/g</div>`;
+      }
+      return `
+        <div class="flow-row" style="grid-template-columns:1.5fr 1fr;">
+          <div class="flow-name">${esc(a.name)}<span class="flow-tag">${labelExtra}</span>${note}</div>
+          <div class="field"><input type="number" step="0.01" class="bal-input" data-id="${esc(a.id)}" value="${val}" ${a.id === 'gold' ? 'readonly' : ''} /></div>
+        </div>
+      `;
+    }).join('');
 
   prefillMonth();
 }
@@ -2256,12 +2275,13 @@ function prefillMonth(){
   const y = String(document.getElementById('mYear').value);
   const m = document.getElementById('mMonth').value;
   const ex = db.monthly.find(r=>String(r.year)===y && String(r.month)===m);
-  document.getElementById('mInc1').value = ex ? ex.inc1 : 0;
-  document.getElementById('mInc2').value = ex ? ex.inc2 : 0;
-  document.getElementById('mTexp').value = ex ? ex.texp : 0;
-  document.getElementById('mRent').value = ex ? ex.rent : 0;
-  document.getElementById('mCar').value  = ex ? ex.car_loan : 0;
-  document.getElementById('mNotes').value= ex ? (ex.notes||'') : '';
+  document.getElementById('mInc1').value  = ex ? ex.inc1 : 0;
+  document.getElementById('mInc2').value  = ex ? ex.inc2 : 0;
+  document.getElementById('mTexp').value  = ex ? ex.texp : 0;
+  document.getElementById('mReimb').value = 0;
+  document.getElementById('mRent').value  = ex ? ex.rent : 0;
+  document.getElementById('mCar').value   = ex ? ex.car_loan : 0;
+  document.getElementById('mNotes').value = ex ? (ex.notes||'') : '';
 
   document.querySelectorAll('.flow-dep').forEach(el=>{
     const f = db.accountFlows.find(x=>String(x.year)===y && String(x.month)===m && x.account_id===el.dataset.id);
@@ -2275,12 +2295,14 @@ function prefillMonth(){
 }
 
 function updatePreview(){
-  const inc1 = parseFloat(document.getElementById('mInc1').value)||0;
-  const inc2 = parseFloat(document.getElementById('mInc2').value)||0;
-  const texp = parseFloat(document.getElementById('mTexp').value)||0;
+  const inc1  = parseFloat(document.getElementById('mInc1').value)||0;
+  const inc2  = parseFloat(document.getElementById('mInc2').value)||0;
+  const texp  = parseFloat(document.getElementById('mTexp').value)||0;
+  const reimb = parseFloat(document.getElementById('mReimb').value)||0;
   let depSum = 0;
   document.querySelectorAll('.flow-dep').forEach(el => depSum += parseFloat(el.value)||0);
-  const tinc = inc1 + inc2, spend = texp - depSum, save = tinc - spend;
+  const netTexp = texp - reimb;
+  const tinc = inc1 + inc2, spend = netTexp - depSum, save = tinc - spend;
   document.getElementById('prevTinc').textContent = fmt(tinc);
   document.getElementById('prevSpend').textContent = fmt(spend);
   document.getElementById('prevSave').textContent = fmt(save);
@@ -2295,10 +2317,14 @@ async function saveMonth(){
       const wdEl = document.querySelector(`.flow-wd[data-id="${id}"]`);
       flows.push({ account_id:id, deposit:parseFloat(el.value)||0, withdrawal:parseFloat(wdEl.value)||0 });
     });
+    const grossTexp = parseFloat(document.getElementById('mTexp').value)||0;
+    const reimb = parseFloat(document.getElementById('mReimb').value)||0;
+    const netTexp = grossTexp - reimb;
+
     const res = await apiPost('upsertMonth', {
       year:document.getElementById('mYear').value, month:document.getElementById('mMonth').value,
       inc1:document.getElementById('mInc1').value, inc2:document.getElementById('mInc2').value,
-      texp:document.getElementById('mTexp').value, rent:document.getElementById('mRent').value,
+      texp:netTexp, rent:document.getElementById('mRent').value,
       car_loan:document.getElementById('mCar').value, notes:document.getElementById('mNotes').value, flows
     });
     toast(`Month saved (${res.mode})`, 'ok');
@@ -2311,6 +2337,12 @@ async function saveBalances(){
     const entries = [...document.querySelectorAll('.bal-input')].map(el=>({
       account_id:el.dataset.id, current_value:parseFloat(el.value)||0
     }));
+    // Save auto-calculated 'car' value automatically (hidden from Balances UI)
+    const hasCarAcct = db.accounts.some(a => a.id === 'car');
+    if(hasCarAcct){
+      const { current: carVal } = getCarValuation();
+      entries.push({ account_id:'car', current_value:carVal });
+    }
     await apiPost('saveBalances', { as_of:document.getElementById('balAsOf').value.trim(), entries });
     toast('Balances snapshot saved!', 'ok');
     await loadData();
@@ -2350,7 +2382,6 @@ async function addTaxRow(){
   } catch(e){ toast('Error: '+e.message, 'err'); }
 }
 
-// Prevent scroll wheel from accidentally changing number inputs on Log Month & Balances
 document.addEventListener('wheel', function(){
   const el = document.activeElement;
   if(el && el.tagName === 'INPUT' && el.type === 'number'){
