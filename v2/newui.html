@@ -1333,18 +1333,23 @@ function getLatestBalancesMap(){
 
 function getCarValuation(){
   let totalEmis = 0;
-  let currentVal = 0;
+  let monthsSinceFirst = 0;
+  let started = false;
 
   for (const m of computedMonths) {
     const emi = Number(m.car_loan) || 0;
     if (emi > 0) {
       totalEmis += emi;
-      currentVal = (currentVal + emi) * 0.99; // 1% monthly depreciation
-    } else if (currentVal > 0) {
-      // Keep depreciating 1%/mo even if no EMI was logged that month
-      currentVal = currentVal * 0.99;
+      started = true;
+    }
+    if (started) {
+      monthsSinceFirst++;
     }
   }
+
+  // Flat simple 1% per month depreciation from the first payment month
+  const depreciationFactor = Math.max(0, 1 - 0.01 * monthsSinceFirst);
+  const currentVal = totalEmis * depreciationFactor;
 
   return {
     initial: totalEmis,
